@@ -7,7 +7,8 @@ A starting point for new Django projects: accounts, groups and permissions, an e
 ## What is inside
 
 - Django 6.1 on Python 3.12 or newer
-- Login by email, password reset and Google login code, with django-allauth
+- Login by confirmed email, sign-up, password reset, email change and Google login code, with django-allauth
+- A profile page for everyone: name, phone, photo, email and password
 - User list, user forms, groups and permissions for staff
 - Email sending over SMTP, with a log and retry
 - Pages built with [Tabler](https://tabler.io) (Bootstrap 5): sidebar, light and dark theme, phone layout, error pages
@@ -46,7 +47,12 @@ Then open `http://localhost:8000/`. The admin is at `/admin/`.
 
 Copy `docs/configs/.env.example` for your computer and `docs/configs/.env.production` for a server. The comments in them explain each value. A server does not start if `SECRET_KEY` is missing or short.
 
-Public sign-up is off. Set `SIGNUP_ENABLED=True` to open it.
+### Accounts
+
+- Public sign-up is off. Set `SIGNUP_ENABLED=True` to open it.
+- People log in only after they open the link sent to their email. On your computer the link is printed in the terminal. The user made by `createsuperuser` counts as confirmed.
+- After login, staff go to the dashboard and everyone else to their profile. Change this in `CrossAuthView`.
+- Phone numbers need a country code, for example `+1 202 555 0123`.
 
 ### On a server
 
