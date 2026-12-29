@@ -1,14 +1,18 @@
-{% extends 'base.html' %}
+{% extends 'layouts/app.html' %}
 {% load core_tags %}
-{% block subtitle %}{% model_verbose_name view.model %} list{% endblock %}
+{% block subtitle %}{% model_verbose_name_plural view.model %}{% endblock %}
+{% block title %}{% model_verbose_name_plural view.model %}{% endblock %}
 {% block content %}
-    <h1>{% model_app_name view.model %}</h1>
-    {% block toolbar_actions %}{% endblock %}
-    {% block filter %}{% include 'include/globals/filter_form.html' %}{% endblock %}
-    {% if object_list %}
-        <table>{% block sub_content %}{% endblock %}</table>
-    {% else %}
-        {% include 'include/globals/data-not-found.html' %}
-    {% endif %}
-    {% include 'include/globals/pagination.html' %}
+    <div class="card">
+        {% block filter %}{% include 'include/globals/filter_form.html' %}{% endblock %}
+        {% if object_list %}
+            {# On a phone each row becomes a block: give every <td> a data-label. #}
+            <div class="table-responsive">
+                <table class="table table-vcenter card-table table-mobile-md">{% block sub_content %}{% endblock %}</table>
+            </div>
+        {% else %}
+            {% include 'include/globals/data-not-found.html' %}
+        {% endif %}
+        {% include 'include/globals/pagination.html' %}
+    </div>
 {% endblock %}

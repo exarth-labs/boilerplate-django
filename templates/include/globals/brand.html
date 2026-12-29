@@ -1,0 +1,10 @@
+<a class="text-reset text-decoration-none" href="{% url 'website:home' %}">
+    {% if app.logo_light or app.logo_dark or app.logo %}
+        {% with light=app.logo_light|default:app.logo|default:app.logo_dark dark=app.logo_dark|default:app.logo|default:app.logo_light %}
+            <img class="brand-logo hide-theme-dark" src="{{ light.url }}" alt="{{ app.name }}">
+            <img class="brand-logo hide-theme-light" src="{{ dark.url }}" alt="{{ app.name }}">
+        {% endwith %}
+    {% else %}
+        {{ app.name }}
+    {% endif %}
+</a>

@@ -1,4 +1,7 @@
 from django import template
+from django.templatetags.static import static
+from django.utils.html import format_html
+from django.utils.text import capfirst
 
 register = template.Library()
 
@@ -26,5 +29,13 @@ def model_verbose_name(obj):
 
 
 @register.simple_tag
-def model_app_name(obj):
-    return obj._meta.app_label.capitalize()
+def model_verbose_name_plural(obj):
+    return capfirst(obj._meta.verbose_name_plural)
+
+
+@register.simple_tag
+def icon(name, css_class=''):
+    """Draw an icon from static/img/icons.svg."""
+    return format_html(
+        '<svg class="icon {}" aria-hidden="true"><use href="{}#{}"/></svg>', css_class, static('img/icons.svg'), name,
+    )

@@ -2,20 +2,20 @@
 {% load core_tags %}
 {% block sub_content %}
     <thead>
-    <tr><th>Recipient</th><th>Subject</th><th>Status</th><th>Failed attempts</th><th>Error</th><th>Created</th><th>Action</th></tr>
+    <tr><th>Recipient</th><th>Subject</th><th>Status</th><th>Failed attempts</th><th>Error</th><th>Created</th><th><span class="visually-hidden">Action</span></th></tr>
     </thead>
     <tbody>
     {% for object in object_list %}
         <tr>
-            <td>{{ object.recipient }}</td>
-            <td>{{ object.subject|truncatechars:60 }}</td>
-            <td>{{ object.get_status_display }}</td>
-            <td>{{ object.failed_attempts }}</td>
-            <td>{{ object.error_message|check_null|truncatechars:80 }}</td>
-            <td>{{ object.created_at }}</td>
+            <td data-label="Recipient">{{ object.recipient }}</td>
+            <td data-label="Subject">{{ object.subject|truncatechars:60 }}</td>
+            <td data-label="Status"><span class="badge {% if object.status == 'failed' %}bg-red-lt{% elif object.status == 'retry' %}bg-yellow-lt{% else %}bg-secondary-lt{% endif %}">{{ object.get_status_display }}</span></td>
+            <td data-label="Failed attempts">{{ object.failed_attempts }}</td>
+            <td data-label="Error">{{ object.error_message|check_null|truncatechars:80 }}</td>
+            <td data-label="Created">{{ object.created_at }}</td>
             <td>
                 {% if perms.whisper.change_emailnotification and object.status in 'failed,retry' %}
-                    <form method="post" action="{% url 'whisper:emailnotification-retry' object.pk %}">{% csrf_token %}<button type="submit">Retry</button></form>
+                    <form method="post" action="{% url 'whisper:emailnotification-retry' object.pk %}">{% csrf_token %}<button type="submit" class="btn">{% icon 'refresh' %} Retry</button></form>
                 {% endif %}
             </td>
         </tr>

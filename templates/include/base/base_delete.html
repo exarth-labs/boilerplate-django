@@ -1,8 +1,20 @@
-{% extends 'base.html' %}
+{% extends 'layouts/app.html' %}
 {% load core_tags %}
+{# Works as a page and, through a link with data-dialog, as a dialog. #}
 {% block subtitle %}Delete {% model_verbose_name view.model %}{% endblock %}
+{% block header %}{% endblock %}
 {% block content %}
-    <h1>Delete {% model_verbose_name view.model %}</h1>
-    <p>Delete <strong>{{ object }}</strong>? This cannot be undone.</p>
-    <form method="post">{% csrf_token %}<button type="submit">Delete</button></form>
+    <div class="container-tight">
+        <div class="card" data-dialog-content>
+            <div class="card-body">
+                <h1 class="h3" id="dialog-title">Delete {{ object }}?</h1>
+                <p class="text-secondary mb-0">This cannot be undone.</p>
+            </div>
+            <form class="card-footer btn-list justify-content-end" method="post">
+                {% csrf_token %}
+                <a class="btn" href="{% block cancel_url %}{% url 'website:home' %}{% endblock %}" data-dialog-close autofocus>Cancel</a>
+                <button type="submit" class="btn btn-danger">Delete</button>
+            </form>
+        </div>
+    </div>
 {% endblock %}

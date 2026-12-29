@@ -1,0 +1,17 @@
+{% extends 'layouts/app.html' %}
+{% load core_tags crispy_forms_tags %}
+{% block subtitle %}{% if object %}Edit{% else %}Add{% endif %} {% model_verbose_name view.model %}{% endblock %}
+{% block title %}{% if object %}Edit {{ object }}{% else %}Add {% model_verbose_name view.model %}{% endif %}{% endblock %}
+{% block content %}
+    <form class="card" method="post"{% if form.is_multipart %} enctype="multipart/form-data"{% endif %}>
+        <div class="card-body">
+            {% if form.helper %}
+                {% crispy form %}
+            {% else %}
+                {% csrf_token %}
+                {{ form|crispy }}
+            {% endif %}
+        </div>
+        <div class="card-footer text-end"><button type="submit" class="btn btn-primary">Save</button></div>
+    </form>
+{% endblock %}

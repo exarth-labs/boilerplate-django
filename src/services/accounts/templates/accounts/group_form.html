@@ -1,11 +1,1 @@
-{% extends 'base.html' %}
-{% load crispy_forms_tags %}
-{% block subtitle %}Group{% endblock %}
-{% block content %}
-    <h1>Group{% if object %}: {{ object }}{% endif %}</h1>
-    <form method="post">
-        {% csrf_token %}
-        {{ form|crispy }}
-        <button type="submit">Save</button>
-    </form>
-{% endblock %}
+{% extends 'include/base/base_form.html' %}

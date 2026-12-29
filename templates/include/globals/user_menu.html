@@ -1,0 +1,30 @@
+{% load core_tags %}
+<div class="nav-item dropdown">
+    <button type="button" class="nav-link border-0 bg-transparent" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Account menu">
+        {% if request.user.profile_image %}
+            <img class="avatar avatar-sm" src="{{ request.user.profile_image.url }}" alt="">
+        {% else %}
+            <span class="avatar avatar-sm">{% icon 'user' %}</span>
+        {% endif %}
+        <span class="d-none d-xl-inline ps-2">{{ request.user|truncatechars:30 }}</span>
+    </button>
+    <div class="dropdown-menu dropdown-menu-end">
+        <div class="dropdown-item-text text-secondary text-truncate">{{ request.user.email }}</div>
+        <div class="dropdown-divider"></div>
+        {% if perms.accounts.change_user %}
+            <a class="dropdown-item" href="{% url 'accounts:user_update_full' request.user.pk %}">{% icon 'user' 'dropdown-item-icon' %} Profile</a>
+        {% endif %}
+        <a class="dropdown-item" href="{% url 'account_change_password' %}">{% icon 'lock' 'dropdown-item-icon' %} Change password</a>
+        <div class="dropdown-divider"></div>
+        <div role="group" aria-label="Theme">
+            <button type="button" class="dropdown-item" data-theme-choice="system">{% icon 'device-desktop' 'dropdown-item-icon' %} System theme</button>
+            <button type="button" class="dropdown-item" data-theme-choice="light">{% icon 'sun' 'dropdown-item-icon' %} Light theme</button>
+            <button type="button" class="dropdown-item" data-theme-choice="dark">{% icon 'moon' 'dropdown-item-icon' %} Dark theme</button>
+        </div>
+        <div class="dropdown-divider"></div>
+        <form method="post" action="{% url 'account_logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="dropdown-item">{% icon 'logout' 'dropdown-item-icon' %} Log out</button>
+        </form>
+    </div>
+</div>

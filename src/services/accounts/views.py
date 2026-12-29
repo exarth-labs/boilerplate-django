@@ -1,5 +1,5 @@
 from django.contrib import messages
-from django.contrib.auth.forms import AdminPasswordChangeForm, PasswordChangeForm
+from django.contrib.auth.forms import AdminPasswordChangeForm
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth.models import Group, Permission
 from django.core.exceptions import PermissionDenied
@@ -151,25 +151,6 @@ class UserPasswordResetView(StaffMixin, CustomPermissionMixin, ManagedUserMixin,
             form.save(commit=True)
             messages.success(request, f"{user.get_full_name()} password changed successfully.")
         return render(request, 'accounts/admin_password_reset.html', {'form': form, 'object': user})
-
-
-class UserPasswordChangeView(LoginRequiredMixin, CustomPermissionMixin, View):
-    model = User
-    permission_prefix = 'accounts'
-    permission_action = 'change'
-
-    def get(self, request):
-        user = request.user
-        form = PasswordChangeForm(user=user)
-        return render(request, 'accounts/user_password_change.html', {'form': form, 'object': user})
-
-    def post(self, request):
-        user = request.user
-        form = PasswordChangeForm(data=request.POST, user=user)
-        if form.is_valid():
-            form.save(commit=True)
-            messages.success(request, "Your password changed successfully.")
-        return render(request, 'accounts/user_password_change.html', {'form': form, 'object': user})
 
 
 class UserPermissionUpdate(SuperUserMixin, View):

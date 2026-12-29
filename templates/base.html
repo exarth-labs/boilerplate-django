@@ -1,36 +1,23 @@
-<!DOCTYPE html>
-<html lang="en">
+{% load static core_tags %}<!DOCTYPE html>
+<html lang="en"{% block html_attrs %}{% endblock %}>
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{% block subtitle %}{% endblock %} | {{ app.name }}</title>
+    <meta name="color-scheme" content="light dark">
+    <script src="{% static 'js/theme.js' %}"></script>
+    <title>{% block head_title %}{% block subtitle %}{% endblock %}{% endblock %} | {{ app.name }}</title>
+    {% if app.description %}<meta name="description" content="{{ app.description|truncatechars:160 }}">{% endif %}
+    {% if app.favicon %}<link rel="icon" href="{{ app.favicon.url }}">{% endif %}
+    <link rel="stylesheet" href="{% static 'vendor/tabler/tabler.min.css' %}">
+    <link rel="stylesheet" href="{% static 'css/app.css' %}">
+    <script src="{% static 'vendor/tabler/tabler.min.js' %}" defer></script>
+    <script src="{% static 'js/app.js' %}" defer></script>
+    {% block extra_head %}{% endblock %}
 </head>
-<body>
-<header>
-    <nav aria-label="Main">
-        <a href="{% url 'website:home' %}">{{ app.name }}</a>
-        {% if request.user.is_authenticated %}
-            {% if request.user.is_staff %}<a href="{% url 'dashboard:dashboard' %}">Dashboard</a>{% endif %}
-            {% if request.user.is_staff and perms.accounts.view_user %}<a href="{% url 'accounts:user_list' %}">Users</a>{% endif %}
-            {% if perms.whisper.view_emailnotification %}<a href="{% url 'whisper:emailnotification-list' %}">Emails</a>{% endif %}
-            {% if request.user.is_superuser %}<a href="{% url 'admin:index' %}">Admin</a>{% endif %}
-            {% if perms.accounts.change_user %}
-                <a href="{% url 'accounts:user_update_full' request.user.pk %}">Profile</a>
-                <a href="{% url 'accounts:user-password-change-view' %}">Password</a>
-            {% endif %}
-            <form method="post" action="{% url 'account_logout' %}">{% csrf_token %}<button type="submit">Log out</button></form>
-        {% else %}
-            <a href="{% url 'account_login' %}">Log in</a>
-        {% endif %}
-    </nav>
-</header>
-<main>
-    {% if messages %}
-        <ul role="status">
-            {% for message in messages %}<li class="{{ message.tags }}">{{ message }}</li>{% endfor %}
-        </ul>
-    {% endif %}
-    {% block content %}{% endblock %}
-</main>
+<body data-icons="{% static 'img/icons.svg' %}">
+<a class="skip-link visually-hidden-focusable" href="#content">Skip to content</a>
+{% block body %}{% endblock %}
+<dialog class="app-dialog" id="app-dialog" aria-labelledby="dialog-title"></dialog>
+{% block extra_body %}{% endblock %}
 </body>
 </html>

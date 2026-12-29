@@ -1,7 +1,7 @@
 {% extends 'include/base/base_list.html' %}
 {% load core_tags %}
 {% block toolbar_actions %}
-    {% if perms.accounts.add_user %}<a href="{% url 'accounts:user_create' %}">Add user</a>{% endif %}
+    {% if perms.accounts.add_user %}<a class="btn btn-primary" href="{% url 'accounts:user_create' %}">{% icon 'plus' %} Add user</a>{% endif %}
 {% endblock %}
 {% block sub_content %}
     <thead>
@@ -10,12 +10,12 @@
     <tbody>
     {% for obj in object_list %}
         <tr>
-            <td>{{ obj.pk }}</td>
-            <td><a href="{% url 'accounts:user_detail' obj.pk %}">{{ obj }}</a></td>
-            <td>{{ obj.email }}</td>
-            <td>{{ obj.phone_number|check_null }}</td>
-            <td>{{ obj.get_user_type_display }}</td>
-            <td>{{ obj.is_active|yesno:"Active,Inactive" }}</td>
+            <td data-label="ID">{{ obj.pk }}</td>
+            <td data-label="Name"><a href="{% url 'accounts:user_detail' obj.pk %}">{{ obj }}</a></td>
+            <td data-label="Email">{{ obj.email }}</td>
+            <td data-label="Phone">{{ obj.phone_number|check_null }}</td>
+            <td data-label="Type">{{ obj.get_user_type_display }}</td>
+            <td data-label="Status"><span class="badge {{ obj.is_active|yesno:'bg-green-lt,bg-secondary-lt' }}">{{ obj.is_active|yesno:"Active,Inactive" }}</span></td>
         </tr>
     {% endfor %}
     </tbody>

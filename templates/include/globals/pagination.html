@@ -1,12 +1,16 @@
 {% load core_tags %}
-{% if page_obj %}
-    <nav aria-label="Pages">
-        {% if page_obj.has_previous %}
-            <a href="{% relative_url page_obj.previous_page_number 'page' request.GET.urlencode %}">Previous</a>
-        {% endif %}
-        <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }} ({{ page_obj.paginator.count }} total)</span>
-        {% if page_obj.has_next %}
-            <a href="{% relative_url page_obj.next_page_number 'page' request.GET.urlencode %}">Next</a>
+{% if page_obj.paginator.count %}
+    <nav class="card-footer d-flex align-items-center justify-content-between gap-2" aria-label="Pages">
+        <span class="text-secondary">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }} ({{ page_obj.paginator.count }} total)</span>
+        {% if page_obj.has_other_pages %}
+            <span class="btn-list">
+                {% if page_obj.has_previous %}
+                    <a class="btn" rel="prev" href="{% relative_url page_obj.previous_page_number 'page' request.GET.urlencode %}">{% icon 'chevron-left' %} Previous</a>
+                {% endif %}
+                {% if page_obj.has_next %}
+                    <a class="btn" rel="next" href="{% relative_url page_obj.next_page_number 'page' request.GET.urlencode %}">Next {% icon 'chevron-right' 'icon-end' %}</a>
+                {% endif %}
+            </span>
         {% endif %}
     </nav>
 {% endif %}

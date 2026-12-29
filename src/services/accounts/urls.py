@@ -1,7 +1,7 @@
 from django.urls import path
 from .views import (
     UserListView, UserDetailView, UserUpdateView, UserDeleteView, UserCreateView, UserPasswordResetView,
-    CrossAuthView, UserUpdateFullView, UserPasswordChangeView, UserGroupPermissionCreateView,
+    CrossAuthView, UserUpdateFullView, UserGroupPermissionCreateView,
     UserGroupPermissionUpdateView, UserGroupPermissionDeleteView, UserPermissionUpdate,
 )
 
@@ -19,7 +19,6 @@ urlpatterns += [
     path('user/<int:pk>/update/', UserUpdateFullView.as_view(), name='user_update_full'),
     path('user/<int:pk>/change/', UserUpdateView.as_view(), name='user_update'),
     path('user/<int:pk>/password/reset/', UserPasswordResetView.as_view(), name='user-password-reset-view'),
-    path('user/password/change/', UserPasswordChangeView.as_view(), name='user-password-change-view'),
 ]
 
 urlpatterns += [

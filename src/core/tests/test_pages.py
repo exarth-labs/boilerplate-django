@@ -25,7 +25,6 @@ class PageTests(TestCase):
             reverse('accounts:user_delete', args=[self.member.pk]),
             reverse('accounts:user_update_full', args=[self.member.pk]),
             reverse('accounts:user-password-reset-view', args=[self.member.pk]),
-            reverse('accounts:user-password-change-view'),
             reverse('accounts:permission_add'),
             reverse('accounts:permission_update', args=[self.group.pk]),
             reverse('accounts:permission_delete', args=[self.group.pk, self.member.pk]),

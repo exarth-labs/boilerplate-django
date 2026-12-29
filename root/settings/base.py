@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 
 import environ
+from django.contrib.messages import constants as message_constants
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
@@ -115,6 +116,9 @@ AUTH_PASSWORD_VALIDATORS = [
 
 CRISPY_ALLOWED_TEMPLATE_PACKS = "bootstrap5"
 CRISPY_TEMPLATE_PACK = "bootstrap5"
+
+# Tabler and Bootstrap call an error "danger".
+MESSAGE_TAGS = {message_constants.DEBUG: 'secondary', message_constants.ERROR: 'danger'}
 
 """ INTERNATIONALIZATION ------------------------------------------------------------------------------ """
 

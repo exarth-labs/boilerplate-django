@@ -1,1 +1,10 @@
-<p>Nothing found.</p>
+{% load core_tags %}
+<div class="empty">
+    <div class="empty-icon">{% icon 'inbox' %}</div>
+    {% if request.GET %}
+        <p class="empty-title">Nothing matches this search</p>
+        <p class="empty-subtitle text-secondary">Change the search or clear it.</p>
+    {% else %}
+        <p class="empty-title">Nothing here yet</p>
+    {% endif %}
+</div>

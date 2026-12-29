@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{# Pages for logged-in people: sidebar, top bar, title row, content. #}
+{# Without this Tabler hides the sidebar when there is also a top bar. #}
+{% block html_attrs %} data-bs-navbar-position="combined"{% endblock %}
+{% block body %}
+    <div class="page">
+        <aside class="navbar navbar-vertical navbar-expand-lg d-print-none">
+            <div class="container-fluid">
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#sidebar-menu"
+                        aria-controls="sidebar-menu" aria-expanded="false" aria-label="Menu">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="navbar-brand pt-lg-3">{% include 'include/globals/brand.html' %}</div>
+                <div class="navbar-nav flex-row d-lg-none">{% include 'include/globals/user_menu.html' %}</div>
+                <nav class="collapse navbar-collapse" id="sidebar-menu" aria-label="Main">
+                    <ul class="navbar-nav pt-lg-3">{% include 'include/globals/navigation.html' %}</ul>
+                </nav>
+            </div>
+        </aside>
+        <header class="navbar navbar-expand-md d-none d-lg-flex d-print-none">
+            <div class="container-xl justify-content-end">
+                <div class="navbar-nav flex-row">{% include 'include/globals/user_menu.html' %}</div>
+            </div>
+        </header>
+        <div class="page-wrapper">
+            {% block header %}
+                <div class="page-header">
+                    <div class="container-xl">
+                        <div class="row g-2 align-items-center">
+                            <div class="col"><h1 class="page-title">{% block title %}{% endblock %}</h1></div>
+                            <div class="col-auto btn-list d-print-none">{% block toolbar_actions %}{% endblock %}</div>
+                        </div>
+                    </div>
+                </div>
+            {% endblock %}
+            <main class="page-body" id="content" tabindex="-1">
+                <div class="container-xl">
+                    {% include 'include/globals/messages.html' %}
+                    {% block main %}{% block content %}{% endblock %}{% endblock %}
+                </div>
+            </main>
+        </div>
+    </div>
+{% endblock %}
