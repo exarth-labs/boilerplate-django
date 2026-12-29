@@ -14,6 +14,7 @@ A starting point for new Django projects: accounts, groups and permissions, an e
 - User list and forms for staff, groups and permissions for superusers
 - Email sending over SMTP, with a log and retry
 - Pages built with [Tabler](https://tabler.io) (Bootstrap 5): top menu, light and dark theme, phone layout, error pages
+- `/admin/` with [Jazzmin](https://github.com/farridav/django-jazzmin)
 - Crispy Forms and django-filter
 
 ## Start
@@ -87,6 +88,7 @@ Every page extends one layout from `templates/layouts/`: `app.html` (top menu, f
 - **Icons:** `{% load core_tags %}{% icon 'users' %}`. `static/img/icons.svg` holds them and says how to add one.
 - **Name, logo and favicon:** the Application record in `/admin/`. Until a logo is uploaded, the Exarth logo from `static/img/` is used.
 - **Colours and corners:** the `data-bs-theme-*` attributes on `<html>` in `templates/base.html` and `templates/500.html`. The site opens in the light theme until a person picks dark.
+- **Look of `/admin/`:** `JAZZMIN_SETTINGS` in `root/settings/base.py`. Colours are Jazzmin's own; add `JAZZMIN_UI_TWEAKS` to change them. Its logo is a file from `static/`, not the one of the Application record.
 - Keep scripts and styles in `static/`. Inline ones fail the tests, because the content security policy blocks them. Nothing is loaded from a CDN.
 
 ## Migrations

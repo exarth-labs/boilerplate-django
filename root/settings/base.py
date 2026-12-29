@@ -25,6 +25,8 @@ AUTH_USER_MODEL = 'accounts.User'
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 INSTALLED_APPS = [
+    'jazzmin',  # the look of /admin/, before the admin so its templates win
+
     # DJANGO APPS
     'django.contrib.admin',
     'django.contrib.auth',
@@ -229,3 +231,31 @@ MFA_SUPPORTED_TYPES = ['totp', 'webauthn', 'recovery_codes']
 MFA_PASSKEY_LOGIN_ENABLED = True
 MFA_TOTP_TOLERANCE = 1  # also accept the code just before or after, for phones with a wrong clock
 USERSESSIONS_TRACK_ACTIVITY = True  # SessionActivityMiddleware does the tracking
+
+# The look of /admin/. All options: https://github.com/farridav/django-jazzmin
+JAZZMIN_SETTINGS = {
+    'site_title': 'Administration',
+    'site_header': 'Administration',
+    'site_brand': 'Administration',
+    'site_logo': 'img/logo-dark-theme.png',
+    'site_logo_classes': '',
+    'site_icon': 'img/favicon.png',
+    'copyright': 'Exarth',
+    'user_avatar': lambda user: user.profile_image.url if user.profile_image else '',
+    'topmenu_links': [{'name': 'Back to the site', 'url': 'dashboard:dashboard'}],
+    'order_with_respect_to': ['accounts', 'auth', 'whisper', 'audit', 'core'],
+    'dashboard_counts': ['accounts.User', 'auth.Group', 'whisper.EmailNotification', 'audit.AuditEvent'],
+    'icons': {
+        'account.EmailAddress': 'fas fa-at',
+        'accounts.User': 'fas fa-user',
+        'audit.AuditEvent': 'fas fa-clipboard-list',
+        'auth.Group': 'fas fa-users',
+        'core.Application': 'fas fa-cog',
+        'mfa.Authenticator': 'fas fa-key',
+        'socialaccount.SocialAccount': 'fas fa-share-alt',
+        'socialaccount.SocialApp': 'fas fa-plug',
+        'socialaccount.SocialToken': 'fas fa-lock',
+        'usersessions.UserSession': 'fas fa-laptop',
+        'whisper.EmailNotification': 'fas fa-envelope',
+    },
+}
