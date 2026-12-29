@@ -38,7 +38,8 @@ class MediaTests(TestCase):
         if user:
             self.client.force_login(user, backend=BACKEND)
         response = self.client.get(f'/media/{path}')
-        response.close()
+        if response.streaming:
+            response.getvalue()  # reads and closes the file
         return response.status_code
 
     def test_who_can_open_what(self):
@@ -70,5 +71,5 @@ class MediaTests(TestCase):
     def test_private_file_is_not_kept_by_shared_caches(self):
         self.client.force_login(self.sam, backend=BACKEND)
         response = self.client.get(f'/media/{PROFILE}')
+        self.assertEqual(response.getvalue(), b'data')
         self.assertIn('private', response['Cache-Control'])
-        response.close()

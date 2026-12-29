@@ -3,7 +3,6 @@ from django.db.models import F
 from django.template.loader import render_to_string
 from django.utils.html import strip_tags
 
-from root.settings import EMAIL_HOST_USER
 from src.apps.whisper.models import EmailNotification
 
 
@@ -57,11 +56,10 @@ class NotificationService:
             try:
                 html_message = render_to_string(template, context)
                 plain_message = strip_tags(html_message)
-                from_email = EMAIL_HOST_USER
                 send_mail(
                     self.heading,
                     plain_message,
-                    from_email,
+                    None,  # DEFAULT_FROM_EMAIL
                     email_list,
                     html_message=html_message
                 )

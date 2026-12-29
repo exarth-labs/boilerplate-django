@@ -4,6 +4,7 @@
 Django==6.1.4
 django-environ==0.14.0
 psycopg[binary]==3.3.11
+whitenoise==6.12.0
 
 # Accounts
 django-allauth[socialaccount]==65.23.4
