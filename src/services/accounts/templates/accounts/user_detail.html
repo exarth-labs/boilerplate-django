@@ -1,6 +1,7 @@
 {% extends 'layouts/app.html' %}
 {% load core_tags %}
 {% block subtitle %}{{ object }}{% endblock %}
+{% block pretitle %}<div class="page-pretitle"><a class="text-reset" href="{% url 'accounts:user_list' %}">Users</a></div>{% endblock %}
 {% block title %}{{ object }}{% endblock %}
 {% block toolbar_actions %}
     {% if perms.accounts.change_user %}
@@ -15,20 +16,34 @@
     {% endif %}
 {% endblock %}
 {% block content %}
-    <div class="card">
-        <div class="card-body">
-            {% if object.profile_image %}<img class="avatar avatar-xl mb-3" src="{{ object.profile_image.url }}" alt="">{% endif %}
-            <dl class="datagrid mb-0">
-                {% include 'include/globals/detail_item.html' with label='Username' value=object.username %}
-                {% include 'include/globals/detail_item.html' with label='Email' value=object.email %}
-                {% include 'include/globals/detail_item.html' with label='Phone' value=object.phone_number %}
-                {% include 'include/globals/detail_item.html' with label='Type' value=object.get_user_type_display %}
-                {% include 'include/globals/detail_item.html' with label='Status' value=object.is_active|yesno:"Active,Inactive" %}
-                {% include 'include/globals/detail_item.html' with label='Role' value=object.role %}
-                {% include 'include/globals/detail_item.html' with label='Groups' value=object.groups.all|join:", " %}
-                {% include 'include/globals/detail_item.html' with label='Joined' value=object.date_joined %}
-                {% include 'include/globals/detail_item.html' with label='Last login' value=object.last_login %}
-            </dl>
+    <div class="row row-cards">
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-body text-center py-4">
+                    {% include 'include/globals/avatar.html' with person=object size='avatar-xl' %}
+                    <div class="h2 mt-3 mb-1">{{ object }}</div>
+                    <div class="text-secondary text-break">{{ object.email }}</div>
+                    <div class="mt-3">
+                        <span class="badge bg-primary-lt">{{ object.role }}</span>
+                        <span class="badge {{ object.is_active|yesno:'bg-green-lt,bg-secondary-lt' }}">{{ object.is_active|yesno:"Active,Inactive" }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header"><h2 class="card-title">Details</h2></div>
+                <div class="card-body">
+                    <dl class="datagrid mb-0">
+                        {% include 'include/globals/detail_item.html' with label='Username' value=object.username %}
+                        {% include 'include/globals/detail_item.html' with label='Phone' value=object.phone_number %}
+                        {% include 'include/globals/detail_item.html' with label='Type' value=object.get_user_type_display %}
+                        {% include 'include/globals/detail_item.html' with label='Groups' value=object.groups.all|join:", " %}
+                        {% include 'include/globals/detail_item.html' with label='Joined' value=object.date_joined|date:"j M Y, H:i" %}
+                        {% include 'include/globals/detail_item.html' with label='Last login' value=object.last_login|date:"j M Y, H:i" %}
+                    </dl>
+                </div>
+            </div>
         </div>
     </div>
 {% endblock %}

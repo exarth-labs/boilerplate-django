@@ -2,6 +2,9 @@
 {% load core_tags %}
 {% block subtitle %}{% model_verbose_name_plural view.model %}{% endblock %}
 {% block title %}{% model_verbose_name_plural view.model %}{% endblock %}
+{% block description %}
+    {% if page_obj.paginator.count %}<div class="text-secondary mt-1">{{ page_obj.start_index }}-{{ page_obj.end_index }} of {{ page_obj.paginator.count }}</div>{% endif %}
+{% endblock %}
 {% block content %}
     <div class="card">
         {% block filter %}{% include 'include/globals/filter_form.html' %}{% endblock %}

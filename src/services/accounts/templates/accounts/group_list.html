@@ -1,5 +1,6 @@
 {% extends 'include/base/base_list.html' %}
 {% load core_tags %}
+{% block pretitle %}<div class="page-pretitle">People</div>{% endblock %}
 {% block toolbar_actions %}<a class="btn btn-primary" href="{% url 'accounts:group_create' %}">{% icon 'plus' %} Add group</a>{% endblock %}
 {% block sub_content %}
     <thead>

@@ -1,24 +1,23 @@
 {% load static %}{% get_static_prefix as static_prefix %}<!DOCTYPE html>
 {# Stands alone: it must work when the database, the layout or the hashed static files do not. #}
-<html lang="en">
+<html lang="en" data-bs-theme-base="gray" data-bs-theme-primary="lime" data-bs-theme-radius="2">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="color-scheme" content="light dark">
+    <meta name="color-scheme" content="light">
     <script src="{{ static_prefix }}js/theme.js"></script>
     <title>Something went wrong</title>
     <link rel="stylesheet" href="{{ static_prefix }}vendor/tabler/tabler.min.css">
+    <link rel="stylesheet" href="{{ static_prefix }}vendor/tabler/tabler-themes.min.css">
+    <link rel="stylesheet" href="{{ static_prefix }}css/app.css">
 </head>
 <body>
 <div class="page page-center">
-    <main class="container container-tight py-4">
-        <div class="card">
-            <div class="card-body">
-                <h1 class="h2">Something went wrong</h1>
-                <p class="text-secondary">The problem is on our side. Please try again in a few minutes.</p>
-                <a class="btn btn-primary w-100" href="/">Go to the home page</a>
-            </div>
-        </div>
+    <main class="container container-tight py-4 text-center">
+        <div class="error-code mb-3" aria-hidden="true">500</div>
+        <h1 class="h2">Something went wrong</h1>
+        <p class="fs-3 text-secondary mb-4">The problem is on our side. Please try again in a few minutes.</p>
+        <a class="btn btn-primary" href="/">Go to the home page</a>
     </main>
 </div>
 </body>

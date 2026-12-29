@@ -1,0 +1,32 @@
+{% load core_tags %}
+<header class="navbar navbar-expand-md d-print-none">
+    <div class="container-xl">
+        {% if menu %}
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar-menu"
+                    aria-controls="navbar-menu" aria-expanded="false" aria-label="Menu">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+        {% endif %}
+        <div class="navbar-brand">{% include 'include/globals/brand.html' %}</div>
+        <div class="navbar-nav flex-row align-items-center ms-auto">
+            <button type="button" class="nav-link border-0 bg-transparent px-2 hide-theme-dark" data-theme-choice="dark" aria-label="Use the dark theme">{% icon 'moon' %}</button>
+            <button type="button" class="nav-link border-0 bg-transparent px-2 hide-theme-light" data-theme-choice="light" aria-label="Use the light theme">{% icon 'sun' %}</button>
+            {% if request.user.is_authenticated %}
+                {% include 'include/globals/user_menu.html' %}
+            {% else %}
+                <a class="btn btn-primary ms-2" href="{% url 'account_login' %}">Log in</a>
+            {% endif %}
+        </div>
+    </div>
+</header>
+{% if menu %}
+    <div class="navbar-expand-md d-print-none">
+        <div class="collapse navbar-collapse" id="navbar-menu">
+            <div class="navbar">
+                <div class="container-xl">
+                    <nav aria-label="Main"><ul class="navbar-nav">{% include 'include/globals/navigation.html' %}</ul></nav>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endif %}

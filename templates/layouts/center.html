@@ -3,11 +3,12 @@
 {% block body %}
     <div class="page page-center">
         <main class="container container-tight py-4" id="content" tabindex="-1">
-            <div class="navbar-brand d-flex justify-content-center mb-4">{% include 'include/globals/brand.html' %}</div>
+            <div class="navbar-brand d-flex justify-content-center mb-4 fs-2">{% include 'include/globals/brand.html' %}</div>
             {% include 'include/globals/messages.html' %}
-            <div class="card">
+            <div class="card card-md">
                 <div class="card-body">{% block content %}{% endblock %}</div>
             </div>
+            {% block after_card %}{% endblock %}
         </main>
     </div>
 {% endblock %}

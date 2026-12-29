@@ -73,10 +73,12 @@
 
     document.querySelectorAll('input[type="password"]').forEach(function (input) {
         const group = document.createElement('div');
-        group.className = 'input-group';
+        group.className = 'input-group input-group-flat';
+        const holder = document.createElement('span');
+        holder.className = 'input-group-text';
         const button = document.createElement('button');
         button.type = 'button';
-        button.className = 'btn btn-icon';
+        button.className = 'link-secondary input-group-link border-0 bg-transparent p-0';
 
         function show(visible) {
             input.type = visible ? 'text' : 'password';
@@ -85,7 +87,8 @@
         }
 
         input.before(group);
-        group.append(input, button);
+        holder.append(button);
+        group.append(input, holder);
         show(false);
         button.addEventListener('click', function () { show(input.type === 'password'); });
         if (input.form) input.form.addEventListener('submit', function () { show(false); });

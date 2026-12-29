@@ -1,21 +1,29 @@
 {% extends 'include/base/base_list.html' %}
 {% load core_tags %}
+{% block pretitle %}<div class="page-pretitle">People</div>{% endblock %}
 {% block toolbar_actions %}
     {% if perms.accounts.add_user %}<a class="btn btn-primary" href="{% url 'accounts:user_create' %}">{% icon 'plus' %} Add user</a>{% endif %}
 {% endblock %}
 {% block sub_content %}
     <thead>
-    <tr><th>ID</th><th>Name</th><th>Email</th><th>Phone</th><th>Type</th><th>Status</th></tr>
+    <tr><th>Name</th><th>Phone</th><th>Role</th><th>Status</th><th>Joined</th></tr>
     </thead>
     <tbody>
     {% for obj in object_list %}
         <tr>
-            <td data-label="ID">{{ obj.pk }}</td>
-            <td data-label="Name"><a href="{% url 'accounts:user_detail' obj.pk %}">{{ obj }}</a></td>
-            <td data-label="Email">{{ obj.email }}</td>
+            <td data-label="Name">
+                <div class="d-flex align-items-center gap-3">
+                    {% include 'include/globals/avatar.html' with person=obj %}
+                    <div>
+                        <a class="text-reset fw-medium" href="{% url 'accounts:user_detail' obj.pk %}">{{ obj }}</a>
+                        <div class="text-secondary">{{ obj.email }}</div>
+                    </div>
+                </div>
+            </td>
             <td data-label="Phone">{{ obj.phone_number|check_null }}</td>
-            <td data-label="Type">{{ obj.get_user_type_display }}</td>
+            <td data-label="Role">{{ obj.role }}</td>
             <td data-label="Status"><span class="badge {{ obj.is_active|yesno:'bg-green-lt,bg-secondary-lt' }}">{{ obj.is_active|yesno:"Active,Inactive" }}</span></td>
+            <td class="text-secondary" data-label="Joined">{{ obj.date_joined|date:"j M Y" }}</td>
         </tr>
     {% endfor %}
     </tbody>

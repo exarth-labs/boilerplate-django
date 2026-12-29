@@ -1,40 +1,30 @@
 {% extends "account/base_entrance.html" %}
 {% load i18n %}
-{% load allauth account %}
-{# allauth 65.23 account/login.html; the sign-up line shows only while sign-up is open. #}
+{% load allauth account crispy_forms_filters %}
+{# allauth 65.23 account/login.html; laid out like the Tabler login page, sign-up link only while sign-up is open. #}
 {% block head_title %}
     {% trans "Sign In" %}
 {% endblock head_title %}
 {% block content %}
-    {% element h1 %}
-        {% trans "Sign In" %}
-    {% endelement %}
+    <h1 class="h2 text-center mb-4">Log in to your account</h1>
     {% if not SOCIALACCOUNT_ONLY %}
-        {% if signup_open %}
-            {% setvar link %}
-                <a href="{{ signup_url }}">
-                {% endsetvar %}
-                {% setvar end_link %}
-                </a>
-            {% endsetvar %}
-            {% element p %}
-                {% blocktranslate %}If you have not created an account yet, then please {{ link }}sign up{{ end_link }} first.{% endblocktranslate %}
-            {% endelement %}
-        {% endif %}
-        {% url 'account_login' as login_url %}
-        {% element form form=form method="post" action=login_url tags="entrance,login" %}
-            {% slot body %}
-                {% csrf_token %}
-                {% element fields form=form unlabeled=True %}
-                {% endelement %}
-                {{ redirect_field }}
-            {% endslot %}
-            {% slot actions %}
-                {% element button type="submit" tags="prominent,login" %}
-                    {% trans "Sign In" %}
-                {% endelement %}
-            {% endslot %}
-        {% endelement %}
+        <form method="post" action="{% url 'account_login' %}">
+            {% csrf_token %}
+            {{ redirect_field }}
+            {% if form.non_field_errors %}<div class="alert alert-danger" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+            {{ form.login|as_crispy_field }}
+            <div class="mb-3">
+                <div class="d-flex">
+                    <label class="form-label" for="{{ form.password.id_for_label }}">Password</label>
+                    <a class="form-label-description ms-auto" href="{% url 'account_reset_password' %}">I forgot my password</a>
+                </div>
+                <input class="form-control{% if form.password.errors %} is-invalid{% endif %}" type="password" name="{{ form.password.html_name }}"
+                       id="{{ form.password.id_for_label }}" placeholder="Password" autocomplete="current-password" required>
+                {% for error in form.password.errors %}<div class="invalid-feedback">{{ error }}</div>{% endfor %}
+            </div>
+            {% if form.remember %}{{ form.remember|as_crispy_field }}{% endif %}
+            <button type="submit" class="btn btn-primary w-100">Log in</button>
+        </form>
     {% endif %}
     {% if LOGIN_BY_CODE_ENABLED or PASSKEY_LOGIN_ENABLED %}
         {% element hr %}
@@ -56,6 +46,11 @@
         {% include "socialaccount/snippets/login.html" with page_layout="entrance" %}
     {% endif %}
 {% endblock content %}
+{% block after_card %}
+    {% if signup_open and not SOCIALACCOUNT_ONLY %}
+        <div class="text-center text-secondary mt-3">No account yet? <a href="{{ signup_url }}">Sign up</a></div>
+    {% endif %}
+{% endblock %}
 {% block extra_body %}
     {{ block.super }}
     {% if PASSKEY_LOGIN_ENABLED %}

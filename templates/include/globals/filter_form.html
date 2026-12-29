@@ -1,13 +1,14 @@
 {% load crispy_forms_filters core_tags %}
+{# Labels are hidden: give text fields a placeholder and selects an empty_label. #}
 {% if filter_form %}
-    <form class="card-body border-bottom" method="get" role="search">
-        <div class="row g-2 align-items-end">
+    <form class="card-header filter-bar" method="get" role="search">
+        <div class="row g-2 flex-fill justify-content-end">
             {% for field in filter_form %}
-                <div class="col-sm-6 col-lg">{{ field|as_crispy_field }}</div>
+                <div class="col-sm-6 col-md-4 col-lg-3">{{ field|as_crispy_field }}</div>
             {% endfor %}
-            <div class="col-12 col-lg-auto mb-3 btn-list">
-                <button type="submit" class="btn btn-primary">{% icon 'search' %} Search</button>
-                <a class="btn" href="{{ request.path }}">Clear</a>
+            <div class="col-auto btn-list flex-nowrap">
+                <button type="submit" class="btn btn-primary btn-icon" aria-label="Search">{% icon 'search' %}</button>
+                {% if request.GET %}<a class="btn" href="{{ request.path }}">Clear</a>{% endif %}
             </div>
         </div>
     </form>

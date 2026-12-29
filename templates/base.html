@@ -1,14 +1,16 @@
 {% load static core_tags %}<!DOCTYPE html>
-<html lang="en"{% block html_attrs %}{% endblock %}>
+{# The look: base colour, main colour and corner size. Tabler lists the values under "Customize" in its preview. 500.html repeats them. #}
+<html lang="en" data-bs-theme-base="gray" data-bs-theme-primary="lime" data-bs-theme-radius="2"{% block html_attrs %}{% endblock %}>
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="color-scheme" content="light dark">
+    <meta name="color-scheme" content="light">
     <script src="{% static 'js/theme.js' %}"></script>
     <title>{% block head_title %}{% block subtitle %}{% endblock %}{% endblock %} | {{ app.name }}</title>
     {% if app.description %}<meta name="description" content="{{ app.description|truncatechars:160 }}">{% endif %}
-    {% if app.favicon %}<link rel="icon" href="{{ app.favicon.url }}">{% endif %}
+    <link rel="icon" href="{% if app.favicon %}{{ app.favicon.url }}{% else %}{% static 'img/favicon.png' %}{% endif %}">
     <link rel="stylesheet" href="{% static 'vendor/tabler/tabler.min.css' %}">
+    <link rel="stylesheet" href="{% static 'vendor/tabler/tabler-themes.min.css' %}">
     <link rel="stylesheet" href="{% static 'css/app.css' %}">
     <script src="{% static 'vendor/tabler/tabler.min.js' %}" defer></script>
     <script src="{% static 'js/app.js' %}" defer></script>

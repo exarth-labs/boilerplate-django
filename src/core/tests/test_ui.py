@@ -11,6 +11,7 @@ from django.test import Client, RequestFactory, TestCase, override_settings
 from django.urls import reverse
 
 from src.apps.whisper.models import EmailNotification
+from src.core.bll import get_or_create_application
 
 User = get_user_model()
 BACKEND = 'django.contrib.auth.backends.ModelBackend'
@@ -55,6 +56,24 @@ class UiTests(TestCase):
                     self.assertIn('data-theme-choice' if user else 'js/theme.js', html)
                     self.assertEqual(html.count('<h1'), 1)
 
+    def test_brand_shows_our_logo_until_one_is_uploaded(self):
+        app = get_or_create_application()
+        for name, first, rest in (('Django Boilerplate', 'Django', 'Boilerplate'), ('Acme', 'Acme', None)):
+            with self.subTest(name=name):
+                app.name = name
+                app.save()
+                response = self.client.get(reverse('account_login'))
+                self.assertContains(response, 'img/logo-light-theme.png')
+                self.assertContains(response, 'img/favicon.png')
+                self.assertContains(response, f'<span class="brand-name">{first}')
+                self.assertEqual('brand-name-rest' in response.content.decode(), rest is not None)
+        app.logo, app.favicon = 'core/application/images/own.png', 'core/application/images/own.ico'
+        app.save()
+        response = self.client.get(reverse('account_login'))
+        self.assertContains(response, 'images/own.png')
+        self.assertContains(response, 'images/own.ico')
+        self.assertNotContains(response, 'img/logo-light-theme.png')
+
     def test_every_icon_exists(self):
         names = set(re.findall(r'<symbol id="([^"]+)"', (STATIC / 'img/icons.svg').read_text()))
         templates = [*Path(settings.BASE_DIR, 'templates').rglob('*.html'),
@@ -97,7 +116,6 @@ class UiTests(TestCase):
         self.open_as(self.admin)
         response = self.client.get(reverse('dashboard:dashboard'))
         self.assertContains(response, f'href="{reverse("admin:index")}"')
-        self.assertContains(response, 'data-bs-navbar-position="combined"')  # Tabler hides the sidebar without it
 
     def test_forms_have_one_form_tag_and_one_token(self):
         self.open_as(self.member)

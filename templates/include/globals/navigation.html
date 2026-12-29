@@ -1,4 +1,4 @@
-{# The sidebar. Add your own pages here, each behind the permission its view checks. #}
+{# The menu row. Add your own pages here, each behind the permission its view checks. #}
 {% if request.user.is_staff %}
     {% url 'dashboard:dashboard' as link %}
     {% include 'include/globals/nav_item.html' with icon_name='layout-dashboard' label='Dashboard' %}

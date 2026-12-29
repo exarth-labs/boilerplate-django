@@ -2,18 +2,7 @@
 {# Pages that are open to everyone: top bar and content. #}
 {% block body %}
     <div class="page">
-        <header class="navbar navbar-expand d-print-none">
-            <div class="container-xl">
-                <div class="navbar-brand">{% include 'include/globals/brand.html' %}</div>
-                <div class="navbar-nav flex-row">
-                    {% if request.user.is_authenticated %}
-                        {% include 'include/globals/user_menu.html' %}
-                    {% else %}
-                        <a class="btn btn-primary" href="{% url 'account_login' %}">Log in</a>
-                    {% endif %}
-                </div>
-            </div>
-        </header>
+        {% include 'include/globals/topbar.html' %}
         <main class="page-wrapper" id="content" tabindex="-1">
             <div class="page-body">
                 <div class="container-xl">

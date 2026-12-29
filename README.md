@@ -11,7 +11,7 @@ A starting point for new Django projects: accounts, groups and permissions, an e
 - A profile page for everyone: name, phone, photo, email and password
 - User list and forms for staff, groups and permissions for superusers
 - Email sending over SMTP, with a log and retry
-- Pages built with [Tabler](https://tabler.io) (Bootstrap 5): sidebar, light and dark theme, phone layout, error pages
+- Pages built with [Tabler](https://tabler.io) (Bootstrap 5): top menu, light and dark theme, phone layout, error pages
 - Crispy Forms and django-filter
 
 ## Start
@@ -65,13 +65,14 @@ Copy `docs/configs/.env.example` for your computer and `docs/configs/.env.produc
 
 ## Pages
 
-Every page extends one layout from `templates/layouts/`: `app.html` (sidebar, for logged-in people), `public.html`, `center.html` (login) or `error.html`.
+Every page extends one layout from `templates/layouts/`: `app.html` (top menu, for logged-in people), `settings.html` (a person's own account), `public.html`, `center.html` (login) or `error.html`.
 
 - **Menu:** add your pages in `templates/include/globals/navigation.html`, each behind the permission its view checks.
 - **List, form and delete pages:** extend `base_list.html`, `base_form.html` or `base_delete.html` from `templates/include/base/`. In a list, give every `<td>` a `data-label`: on a phone each row becomes a block.
 - **Delete in a dialog:** add `data-dialog` to the link that opens the delete page.
 - **Icons:** `{% load core_tags %}{% icon 'users' %}`. `static/img/icons.svg` holds them and says how to add one.
-- **Name, logo and favicon:** the Application record in `/admin/`.
+- **Name, logo and favicon:** the Application record in `/admin/`. Until a logo is uploaded, the Exarth logo from `static/img/` is used.
+- **Colours and corners:** the `data-bs-theme-*` attributes on `<html>` in `templates/base.html` and `templates/500.html`. The site opens in the light theme until a person picks dark.
 - Keep scripts and styles in `static/`. Inline ones fail the tests, because the coming content security policy blocks them. Nothing is loaded from a CDN.
 
 ## Migrations

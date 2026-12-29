@@ -38,6 +38,11 @@ class User(AbstractUser):
     def role(self):
         return 'Superuser' if self.is_superuser else 'Staff' if self.is_staff else 'Member'
 
+    @property
+    def initials(self):
+        names = [name for name in (self.first_name, self.last_name) if name] or [self.username or self.email]
+        return ''.join(name[0] for name in names).upper()
+
     def delete(self, *args, **kwargs):
         if self.profile_image:
             self.profile_image.delete(save=False)

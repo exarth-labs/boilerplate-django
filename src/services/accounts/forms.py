@@ -218,7 +218,7 @@ class UserAccessForm(PermissionTableMixin, ModelForm):
     class Meta:
         model = get_user_model()
         fields = ('groups', 'user_permissions')
-        widgets = {'groups': forms.CheckboxSelectMultiple}
+        widgets = {'groups': forms.CheckboxSelectMultiple(attrs={'class': 'form-check-input'})}
         labels = {'user_permissions': 'Extra permissions'}
         help_texts = {'groups': ''}
 
