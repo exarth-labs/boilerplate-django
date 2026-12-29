@@ -1,5 +1,7 @@
+from allauth.account.models import EmailAddress
+from allauth.socialaccount.models import SocialAccount, SocialApp, SocialToken
 from django.contrib import admin
-from django.contrib.auth.admin import GroupAdmin, UserAdmin
+from django.contrib.auth.admin import UserAdmin
 from django.contrib.auth.models import Group
 
 from .emails import drop_old_addresses
@@ -34,6 +36,8 @@ class UserCustomAdmin(UserAdmin):
             drop_old_addresses(obj)
 
     def get_readonly_fields(self, request, obj=None):
+        if obj == request.user:  # nobody can switch off their own account or power
+            return (*self.readonly_fields, 'is_active', 'is_staff', 'is_superuser', 'groups', 'user_permissions')
         if request.user.is_superuser:
             return self.readonly_fields
         return (*self.readonly_fields, 'is_staff', 'is_superuser', 'groups', 'user_permissions')
@@ -42,15 +46,19 @@ class UserCustomAdmin(UserAdmin):
         return super().has_change_permission(request, obj) and (obj is None or can_manage_user(request.user, obj))
 
     def has_delete_permission(self, request, obj=None):
+        if obj == request.user:
+            return False
         return super().has_delete_permission(request, obj) and (obj is None or can_manage_user(request.user, obj))
 
 
-admin.site.unregister(Group)
+class SuperuserOnlyMixin:
+    """For records that give access to an account or change what people may do."""
 
+    def has_module_permission(self, request):
+        return request.user.is_superuser
 
-@admin.register(Group)
-class SuperuserGroupAdmin(GroupAdmin):
-    """Editing a group changes what its members can do, so only superusers may."""
+    def has_view_permission(self, request, obj=None):
+        return request.user.is_superuser
 
     def has_add_permission(self, request):
         return request.user.is_superuser
@@ -60,6 +68,13 @@ class SuperuserGroupAdmin(GroupAdmin):
 
     def has_delete_permission(self, request, obj=None):
         return request.user.is_superuser
+
+
+# These apps register their own admin pages first. Put the same pages back, for superusers only.
+for model in (Group, EmailAddress, SocialAccount, SocialApp, SocialToken):
+    page = type(admin.site.get_model_admin(model))
+    admin.site.unregister(model)
+    admin.site.register(model, type(f'SuperuserOnly{page.__name__}', (SuperuserOnlyMixin, page), {}))
 
 
 admin.site.site_header = "Root Administration"
