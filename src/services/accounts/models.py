@@ -34,6 +34,10 @@ class User(AbstractUser):
     def __str__(self):
         return self.get_full_name() or self.username or self.email
 
+    @property
+    def role(self):
+        return 'Superuser' if self.is_superuser else 'Staff' if self.is_staff else 'Member'
+
     def delete(self, *args, **kwargs):
         if self.profile_image:
             self.profile_image.delete(save=False)

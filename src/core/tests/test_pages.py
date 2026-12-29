@@ -25,9 +25,11 @@ class PageTests(TestCase):
             reverse('accounts:user_delete', args=[self.member.pk]),
             reverse('accounts:user_update', args=[self.member.pk]),
             reverse('accounts:user-password-reset-view', args=[self.member.pk]),
-            reverse('accounts:permission_add'),
-            reverse('accounts:permission_update', args=[self.group.pk]),
-            reverse('accounts:permission_delete', args=[self.group.pk, self.member.pk]),
+            reverse('accounts:user_access', args=[self.member.pk]),
+            reverse('accounts:group_list'),
+            reverse('accounts:group_create'),
+            reverse('accounts:group_update', args=[self.group.pk]),
+            reverse('accounts:group_delete', args=[self.group.pk]),
             reverse('whisper:emailnotification-list'),
         ]
 
@@ -72,7 +74,7 @@ class PageTests(TestCase):
             User(username=f'person{i}', email=f'person{i}@example.com') for i in range(60)
         )
         self.client.force_login(self.admin, backend='django.contrib.auth.backends.ModelBackend')
-        response = self.client.get(reverse('accounts:user_list'), {'username': 'person'})
+        response = self.client.get(reverse('accounts:user_list'), {'search': 'person'})
         self.assertContains(response, 'Page 1 of 2')
-        self.assertContains(response, '?page=2&amp;username=person')
+        self.assertContains(response, '?page=2&amp;search=person')
         self.assertNotContains(response, 'member@example.com')

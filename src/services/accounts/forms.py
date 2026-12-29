@@ -1,23 +1,29 @@
 from django import forms
 from django.contrib.auth import get_user_model
 from django.contrib.auth.forms import UserCreationForm
-from django.contrib.auth.models import Group
+from django.contrib.auth.models import Group, Permission
 from django.forms import ModelForm
 from crispy_forms.helper import FormHelper
 from crispy_forms.layout import Layout, Row, Column
 
 from .emails import drop_old_addresses
+from .permissions import offered_permissions
 
 
 class PowerFieldsMixin:
-    """Only a superuser can make someone staff or superuser."""
+    """
+    Only a superuser can make someone staff or superuser. Nobody can switch off
+    their own account or power, so a site always keeps one working superuser.
+    """
     power_fields = ('is_staff', 'is_superuser')
 
     def __init__(self, *args, actor, **kwargs):
         super().__init__(*args, **kwargs)
-        if not actor.is_superuser:
-            for name in self.power_fields:
-                del self.fields[name]
+        closed = () if actor.is_superuser else self.power_fields
+        if self.instance == actor:
+            closed = (*self.power_fields, 'is_active')
+        for name in closed:
+            del self.fields[name]
 
     def status_row(self):
         names = [name for name in ('user_type', *self.power_fields, 'is_active') if name in self.fields]
@@ -154,7 +160,67 @@ class ProfileForm(ModelForm):
         return user
 
 
-class GroupForm(ModelForm):
+class PermissionTableMixin:
+    """Shows a permissions field as a table: one row for each model, one checkbox for each action."""
+    permission_field = ''
+    actions = ('view', 'add', 'change', 'delete')
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields[self.permission_field].queryset = offered_permissions()
+
+    def clean(self):
+        data = super().clean()
+        if self.instance.pk and self.permission_field in data:
+            # Keep what this page does not show, for example a permission given in /admin/.
+            held = getattr(self.instance, self.permission_field).all()
+            hidden = held.exclude(pk__in=offered_permissions().values('pk'))
+            data[self.permission_field] = Permission.objects.filter(
+                pk__in=[*(p.pk for p in data[self.permission_field]), *(p.pk for p in hidden)])
+        return data
+
+    def inherited_permissions(self):
+        """Ids of permissions that already come from somewhere else."""
+        return set()
+
+    def permission_rows(self):
+        checked = {str(getattr(value, 'pk', value)) for value in self[self.permission_field].value() or []}
+        inherited = self.inherited_permissions()
+        rows = {}
+        for permission in self.fields[self.permission_field].queryset:
+            permission.checked = str(permission.pk) in checked
+            permission.inherited = permission.pk in inherited
+            row = rows.setdefault(permission.content_type_id, {
+                'app': permission.content_type.app_label,
+                'model': permission.content_type.name,
+                'actions': dict.fromkeys(self.actions),
+                'other': [],
+            })
+            action = permission.codename.split('_')[0]
+            if permission.codename == f'{action}_{permission.content_type.model}' and action in self.actions:
+                row['actions'][action] = permission
+            else:
+                row['other'].append(permission)
+        return list(rows.values())
+
+
+class GroupForm(PermissionTableMixin, ModelForm):
+    permission_field = 'permissions'
+
     class Meta:
         model = Group
-        fields = "__all__"
+        fields = ('name', 'permissions')
+
+
+class UserAccessForm(PermissionTableMixin, ModelForm):
+    permission_field = 'user_permissions'
+
+    class Meta:
+        model = get_user_model()
+        fields = ('groups', 'user_permissions')
+        widgets = {'groups': forms.CheckboxSelectMultiple}
+        labels = {'user_permissions': 'Extra permissions'}
+        help_texts = {'groups': ''}
+
+    def inherited_permissions(self):
+        return set(Permission.objects.filter(group__user=self.instance).values_list('pk', flat=True))

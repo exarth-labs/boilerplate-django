@@ -1,17 +1,21 @@
 {# The sidebar. Add your own pages here, each behind the permission its view checks. #}
 {% if request.user.is_staff %}
     {% url 'dashboard:dashboard' as link %}
-    {% include 'include/globals/nav_item.html' with section='dashboard' icon_name='layout-dashboard' label='Dashboard' %}
+    {% include 'include/globals/nav_item.html' with icon_name='layout-dashboard' label='Dashboard' %}
     {% if perms.accounts.view_user %}
         {% url 'accounts:user_list' as link %}
-        {% include 'include/globals/nav_item.html' with section='accounts' icon_name='users' label='Users' %}
+        {% include 'include/globals/nav_item.html' with icon_name='users' label='Users' %}
     {% endif %}
+{% endif %}
+{% if request.user.is_superuser %}
+    {% url 'accounts:group_list' as link %}
+    {% include 'include/globals/nav_item.html' with icon_name='users-group' label='Groups' %}
 {% endif %}
 {% if perms.whisper.view_emailnotification %}
     {% url 'whisper:emailnotification-list' as link %}
-    {% include 'include/globals/nav_item.html' with section='whisper' icon_name='mail' label='Emails' %}
+    {% include 'include/globals/nav_item.html' with icon_name='mail' label='Emails' %}
 {% endif %}
 {% if request.user.is_superuser %}
     {% url 'admin:index' as link %}
-    {% include 'include/globals/nav_item.html' with section='admin' icon_name='settings' label='Admin' %}
+    {% include 'include/globals/nav_item.html' with icon_name='settings' label='Admin' %}
 {% endif %}

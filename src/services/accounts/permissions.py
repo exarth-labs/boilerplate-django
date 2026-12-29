@@ -18,3 +18,12 @@ def can_manage_user(actor, target):
     held = Permission.objects.filter(Q(user=target) | Q(group__user=target))
     names = {f'{app}.{code}' for app, code in held.values_list('content_type__app_label', 'codename')}
     return names <= actor.get_all_permissions()
+
+
+# Apps whose permissions no page of ours checks, or that only superusers may use.
+HIDDEN_APPS = ('admin', 'auth', 'contenttypes', 'sessions', 'account', 'socialaccount')
+
+
+def offered_permissions():
+    """The permissions that the group and access pages show. Those forms refuse any other."""
+    return Permission.objects.exclude(content_type__app_label__in=HIDDEN_APPS).select_related('content_type')

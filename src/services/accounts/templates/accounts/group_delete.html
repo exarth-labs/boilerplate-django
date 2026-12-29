@@ -1,2 +1,5 @@
 {% extends 'include/base/base_delete.html' %}
-{% block cancel_url %}{% url 'accounts:user_detail' view.kwargs.user_id %}{% endblock %}
+{% block consequence %}
+    {% with count=object.user_set.count %}{{ count }} user{{ count|pluralize }} will lose the permissions of this group. {% endwith %}This cannot be undone.
+{% endblock %}
+{% block cancel_url %}{% url 'accounts:group_list' %}{% endblock %}

@@ -1,8 +1,7 @@
 from django.urls import path
 from .views import (
-    UserListView, UserDetailView, UserUpdateView, UserDeleteView, UserCreateView, UserPasswordResetView,
-    CrossAuthView, ProfileView, UserGroupPermissionCreateView,
-    UserGroupPermissionUpdateView, UserGroupPermissionDeleteView, UserPermissionUpdate,
+    CrossAuthView, GroupCreateView, GroupDeleteView, GroupListView, GroupUpdateView, ProfileView, UserAccessView,
+    UserCreateView, UserDeleteView, UserDetailView, UserListView, UserPasswordResetView, UserUpdateView,
 )
 
 app_name = 'accounts'
@@ -22,10 +21,9 @@ urlpatterns += [
 ]
 
 urlpatterns += [
-    path('permission/add/', UserGroupPermissionCreateView.as_view(), name='permission_add'),
-    path('permission/<int:pk>/update/', UserGroupPermissionUpdateView.as_view(), name='permission_update'),
-    path('permission/<int:pk>/delete/<int:user_id>/', UserGroupPermissionDeleteView.as_view(),
-         name='permission_delete'),
-    path('user/<int:pk>/permission/update/', UserPermissionUpdate.as_view(), name='user_permission_update'),
+    path('user/<int:pk>/access/', UserAccessView.as_view(), name='user_access'),
+    path('group/', GroupListView.as_view(), name='group_list'),
+    path('group/create/', GroupCreateView.as_view(), name='group_create'),
+    path('group/<int:pk>/update/', GroupUpdateView.as_view(), name='group_update'),
+    path('group/<int:pk>/delete/', GroupDeleteView.as_view(), name='group_delete'),
 ]
-

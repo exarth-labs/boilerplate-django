@@ -8,7 +8,7 @@
         <div class="card" data-dialog-content>
             <div class="card-body">
                 <h1 class="h3" id="dialog-title">Delete {{ object }}?</h1>
-                <p class="text-secondary mb-0">This cannot be undone.</p>
+                <p class="text-secondary mb-0">{% block consequence %}This cannot be undone.{% endblock %}</p>
             </div>
             <form class="card-footer btn-list justify-content-end" method="post">
                 {% csrf_token %}

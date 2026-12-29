@@ -23,6 +23,11 @@ def check_null(value):
     return value or "-"
 
 
+@register.filter
+def startswith(value, prefix):
+    return value.startswith(prefix)
+
+
 @register.simple_tag
 def model_verbose_name(obj):
     return obj._meta.verbose_name

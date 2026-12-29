@@ -1,17 +1,20 @@
 from django.contrib import messages
 from django.contrib.auth.forms import AdminPasswordChangeForm
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.contrib.auth.models import Group, Permission
-from django.shortcuts import redirect, render, get_object_or_404
-from django.urls import reverse_lazy
+from django.contrib.auth.models import Group
+from django.contrib.messages.views import SuccessMessageMixin
+from django.core.exceptions import PermissionDenied
+from django.db.models import Count
+from django.shortcuts import redirect, render
+from django.urls import reverse, reverse_lazy
 from django.views.generic import View, DetailView, UpdateView, CreateView, DeleteView, ListView
-from django.contrib.auth import get_user_model
 
-from .filters import UserFilter
-from .forms import UserCreateForm, UserUpdateForm, ProfileForm, GroupForm
+from src.core.mixins import CoreListViewMixin, CustomPermissionMixin
+
+from .filters import GroupFilter, UserFilter
+from .forms import GroupForm, ProfileForm, UserAccessForm, UserCreateForm, UserUpdateForm
 from .mixins import ManagedUserMixin, StaffMixin, SuperUserMixin
 from .models import User
-from src.core.mixins import CustomPermissionMixin
 
 
 class CrossAuthView(LoginRequiredMixin, View):
@@ -45,28 +48,6 @@ class UserDetailView(StaffMixin, CustomPermissionMixin, DetailView):
     template_name = 'accounts/user_detail.html'
     permission_prefix = 'accounts'
     permission_action = 'view'
-
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        user = self.object
-
-        if self.request.user.is_superuser:
-            user_permissions = user.user_permissions.all()
-            all_permissions = Permission.objects.select_related('content_type').all()
-            
-            for permission in all_permissions:
-                permission.checked = permission in user_permissions
-
-            user_groups = user.groups.all()
-            all_groups = Group.objects.all()
-
-            for group in all_groups:
-                group.checked = group in user_groups
-
-            context['permission_list'] = all_permissions
-            context['group_permission_list'] = all_groups
-
-        return context
 
 
 class UserCreateView(StaffMixin, CustomPermissionMixin, CreateView):
@@ -112,11 +93,18 @@ class ProfileView(LoginRequiredMixin, UpdateView):
         return super().form_valid(form)
 
 
-class UserDeleteView(StaffMixin, CustomPermissionMixin, ManagedUserMixin, DeleteView):
+class UserDeleteView(StaffMixin, CustomPermissionMixin, ManagedUserMixin, SuccessMessageMixin, DeleteView):
     model = User
     permission_prefix = 'accounts'
     permission_action = 'delete'
     success_url = reverse_lazy('accounts:user_list')
+    success_message = 'The user is deleted.'
+
+    def get_object(self, queryset=None):
+        user = super().get_object(queryset)
+        if user == self.request.user:
+            raise PermissionDenied
+        return user
 
 
 class UserPasswordResetView(StaffMixin, CustomPermissionMixin, ManagedUserMixin, View):
@@ -139,46 +127,46 @@ class UserPasswordResetView(StaffMixin, CustomPermissionMixin, ManagedUserMixin,
         return render(request, 'accounts/admin_password_reset.html', {'form': form, 'object': user})
 
 
-class UserPermissionUpdate(SuperUserMixin, View):
-    def post(self, request, *args, **kwargs):
-        user_permission_ids = request.POST.getlist('permissions')
-        group_permission_ids = request.POST.getlist('group_permissions')
-        user = get_object_or_404(get_user_model(), id=self.kwargs.get('pk'))
-        user.user_permissions.set(user_permission_ids)
-        user.groups.clear()
-        for group in group_permission_ids:
-            user.groups.add(group)
-        messages.success(request, f"Permission Successfully Updated for {user}")
-        return redirect('accounts:user_detail', pk=self.kwargs.get('pk'))
+class UserAccessView(SuperUserMixin, SuccessMessageMixin, UpdateView):
+    """Groups and extra permissions of one user. A superuser can do everything, so has no such page."""
+    queryset = User.objects.filter(is_superuser=False)
+    form_class = UserAccessForm
+    template_name = 'accounts/user_access.html'
+    success_message = 'The access is saved.'
+
+    def get_success_url(self):
+        return reverse('accounts:user_detail', args=[self.object.pk])
 
 
-class UserGroupPermissionCreateView(SuperUserMixin, CreateView):
+class GroupListView(SuperUserMixin, CoreListViewMixin):
+    model = Group
+    permission_prefix = 'auth'
+    filter_class = GroupFilter
+    template_name = 'accounts/group_list.html'
+
+    def get_qs(self):
+        return Group.objects.order_by('name').annotate(
+            user_count=Count('user', distinct=True), permission_count=Count('permissions', distinct=True))
+
+
+class GroupCreateView(SuperUserMixin, SuccessMessageMixin, CreateView):
     model = Group
     form_class = GroupForm
     template_name = 'accounts/group_form.html'
-    success_url = reverse_lazy('accounts:permission_add')
-
-    def form_valid(self, form):
-        messages.success(self.request, "Group Successfully Added ")
-        return super().form_valid(form)
+    success_url = reverse_lazy('accounts:group_list')
+    success_message = 'The group is added.'
 
 
-class UserGroupPermissionUpdateView(SuperUserMixin, UpdateView):
+class GroupUpdateView(SuperUserMixin, SuccessMessageMixin, UpdateView):
     model = Group
     form_class = GroupForm
     template_name = 'accounts/group_form.html'
-    success_url = reverse_lazy('accounts:permission_add')
-
-    def form_valid(self, form):
-        messages.success(self.request, "Group Successfully Updated ")
-        return super().form_valid(form)
+    success_url = reverse_lazy('accounts:group_list')
+    success_message = 'The group is saved.'
 
 
-class UserGroupPermissionDeleteView(SuperUserMixin, DeleteView):
+class GroupDeleteView(SuperUserMixin, SuccessMessageMixin, DeleteView):
     model = Group
     template_name = 'accounts/group_delete.html'
-
-    def get_success_url(self, **kwargs):
-        messages.success(self.request, "Group Successfully Deleted")
-        user_id = self.kwargs.get('user_id')
-        return reverse_lazy('accounts:user_detail', kwargs={'pk': user_id})
+    success_url = reverse_lazy('accounts:group_list')
+    success_message = 'The group is deleted.'

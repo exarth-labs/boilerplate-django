@@ -7,7 +7,10 @@
         <a class="btn" href="{% url 'accounts:user_update' object.pk %}">{% icon 'pencil' %} Edit</a>
         <a class="btn" href="{% url 'accounts:user-password-reset-view' object.pk %}">{% icon 'key' %} Set password</a>
     {% endif %}
-    {% if perms.accounts.delete_user %}
+    {% if request.user.is_superuser and not object.is_superuser %}
+        <a class="btn" href="{% url 'accounts:user_access' object.pk %}">{% icon 'lock' %} Access</a>
+    {% endif %}
+    {% if perms.accounts.delete_user and object != request.user %}
         <a class="btn btn-outline-danger" href="{% url 'accounts:user_delete' object.pk %}" data-dialog>{% icon 'trash' %} Delete</a>
     {% endif %}
 {% endblock %}
@@ -21,46 +24,11 @@
                 {% include 'include/globals/detail_item.html' with label='Phone' value=object.phone_number %}
                 {% include 'include/globals/detail_item.html' with label='Type' value=object.get_user_type_display %}
                 {% include 'include/globals/detail_item.html' with label='Status' value=object.is_active|yesno:"Active,Inactive" %}
+                {% include 'include/globals/detail_item.html' with label='Role' value=object.role %}
+                {% include 'include/globals/detail_item.html' with label='Groups' value=object.groups.all|join:", " %}
                 {% include 'include/globals/detail_item.html' with label='Joined' value=object.date_joined %}
                 {% include 'include/globals/detail_item.html' with label='Last login' value=object.last_login %}
             </dl>
         </div>
     </div>
-
-    {% if request.user.is_superuser and not object.is_superuser %}
-        <form class="card mt-3" method="post" action="{% url 'accounts:user_permission_update' object.pk %}">
-            {% csrf_token %}
-            <div class="card-header">
-                <h2 class="card-title">Access</h2>
-                <div class="card-actions"><a class="btn" href="{% url 'accounts:permission_add' %}">{% icon 'plus' %} Add group</a></div>
-            </div>
-            <fieldset class="card-body">
-                <legend class="h4">Groups</legend>
-                {% for group in group_permission_list %}
-                    <div class="d-flex align-items-center gap-2 mb-2">
-                        <label class="form-check mb-0 flex-fill">
-                            <input class="form-check-input" type="checkbox" name="group_permissions" value="{{ group.pk }}"{% if group.checked %} checked{% endif %}>
-                            <span class="form-check-label">{{ group.name }}</span>
-                        </label>
-                        <a class="btn btn-icon" href="{% url 'accounts:permission_update' group.pk %}" aria-label="Edit {{ group.name }}">{% icon 'pencil' %}</a>
-                        <a class="btn btn-icon" href="{% url 'accounts:permission_delete' group.pk object.pk %}" data-dialog aria-label="Delete {{ group.name }}">{% icon 'trash' %}</a>
-                    </div>
-                {% empty %}
-                    <p class="text-secondary mb-0">No groups yet.</p>
-                {% endfor %}
-            </fieldset>
-            <fieldset class="card-body">
-                <legend class="h4">Permissions</legend>
-                <div class="permission-list">
-                    {% for permission in permission_list %}
-                        <label class="form-check">
-                            <input class="form-check-input" type="checkbox" name="permissions" value="{{ permission.pk }}"{% if permission.checked %} checked{% endif %}>
-                            <span class="form-check-label">{{ permission.content_type.app_label }}: {{ permission.name }}</span>
-                        </label>
-                    {% endfor %}
-                </div>
-            </fieldset>
-            <div class="card-footer text-end"><button type="submit" class="btn btn-primary">Save access</button></div>
-        </form>
-    {% endif %}
 {% endblock %}

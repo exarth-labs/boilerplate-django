@@ -44,11 +44,3 @@
 .table-mobile-md td {
     overflow-wrap: anywhere;
 }
-
-.permission-list {
-    columns: 20rem;
-}
-
-.permission-list > * {
-    break-inside: avoid;
-}

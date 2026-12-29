@@ -34,10 +34,10 @@ class UiTests(TestCase):
         pages = {
             None: ['website:home', 'account_login', 'account_signup', 'account_reset_password'],
             self.admin: ['website:home', 'dashboard:dashboard', 'accounts:user_list', 'accounts:user_create',
-                         'whisper:emailnotification-list', 'accounts:permission_add', 'account_change_password',
+                         'whisper:emailnotification-list', 'accounts:group_list', 'accounts:group_create', 'account_change_password',
                          'account_logout', 'accounts:profile',
                          ('accounts:user_detail', self.member.pk), ('accounts:user_delete', self.member.pk),
-                         ('accounts:user_update', self.member.pk)],
+                         ('accounts:user_update', self.member.pk), ('accounts:user_access', self.member.pk)],
         }
         for user, names in pages.items():
             if user:
@@ -76,12 +76,14 @@ class UiTests(TestCase):
 
     def test_delete_page_has_the_part_the_dialog_shows(self):
         self.open_as(self.admin)
-        for url in (reverse('accounts:user_delete', args=[self.member.pk]),
-                    reverse('accounts:permission_delete', args=[self.group.pk, self.member.pk])):
+        for url, cancel in (
+            (reverse('accounts:user_delete', args=[self.member.pk]), reverse('accounts:user_detail', args=[self.member.pk])),
+            (reverse('accounts:group_delete', args=[self.group.pk]), reverse('accounts:group_list')),
+        ):
             with self.subTest(url=url):
                 response = self.client.get(url)
                 self.assertContains(response, 'data-dialog-content')
-                self.assertContains(response, reverse('accounts:user_detail', args=[self.member.pk]))
+                self.assertContains(response, f'href="{cancel}"')
                 self.assertEqual(self.client.post(url).status_code, 302)
         self.assertFalse(User.objects.filter(pk=self.member.pk).exists())
 
@@ -113,7 +115,7 @@ class UiTests(TestCase):
 
     def test_empty_list(self):
         self.open_as(self.admin)
-        response = self.client.get(reverse('accounts:user_list'), {'username': 'nobody-has-this'})
+        response = self.client.get(reverse('accounts:user_list'), {'search': 'nobody-has-this'})
         self.assertContains(response, 'Nothing matches this search')
 
     def test_expired_form_page(self):
@@ -136,5 +138,5 @@ class UiTests(TestCase):
     def test_error_message_is_red(self):
         self.assertEqual(settings.MESSAGE_TAGS[constants.ERROR], 'danger')
         self.open_as(self.admin)
-        response = self.client.post(reverse('accounts:user_permission_update', args=[self.member.pk]), follow=True)
+        response = self.client.post(reverse('accounts:user_access', args=[self.member.pk]), follow=True)
         self.assertContains(response, 'alert alert-success')

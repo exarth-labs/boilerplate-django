@@ -1,0 +1,17 @@
+{% extends 'include/base/base_form.html' %}
+{% load crispy_forms_filters %}
+{% block subtitle %}Access{% endblock %}
+{% block title %}Access of {{ object }}{% endblock %}
+{% block form_fields %}
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    {% if not object.is_staff %}
+        <div class="alert alert-info">This user is not staff. The dashboard and the user pages stay closed for them, whatever you choose here.</div>
+    {% endif %}
+    {% if form.groups.field.queryset.exists %}
+        {{ form.groups|as_crispy_field }}
+    {% else %}
+        <p>There are no groups yet. <a href="{% url 'accounts:group_create' %}">Add a group</a></p>
+    {% endif %}
+    {% include 'accounts/include/permission_table.html' with field=form.user_permissions %}
+{% endblock %}
