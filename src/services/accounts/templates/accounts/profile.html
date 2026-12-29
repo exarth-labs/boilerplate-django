@@ -1,0 +1,19 @@
+{% extends 'include/base/base_form.html' %}
+{% load core_tags socialaccount %}
+{% block subtitle %}Profile{% endblock %}
+{% block title %}Profile{% endblock %}
+{% block content %}
+    {{ block.super }}
+    {% get_providers as login_providers %}
+    <div class="card mt-3">
+        <div class="card-header"><h2 class="card-title">Login</h2></div>
+        <div class="card-body">
+            <p>You log in with <strong>{{ request.user.email }}</strong>.</p>
+            <div class="btn-list">
+                <a class="btn" href="{% url 'account_email' %}">{% icon 'mail' %} Change email</a>
+                <a class="btn" href="{% url 'account_change_password' %}">{% icon 'lock' %} Change password</a>
+                {% if login_providers %}<a class="btn" href="{% url 'socialaccount_connections' %}">{% icon 'key' %} Connected accounts</a>{% endif %}
+            </div>
+        </div>
+    </div>
+{% endblock %}

@@ -124,13 +124,34 @@ class UserUpdateForm(PowerFieldsMixin, ModelForm):
         return user
 
 
-class UserUpdateLimitedForm(ModelForm):
-    first_name = forms.CharField(max_length=150, required=True)
-    last_name = forms.CharField(max_length=150, required=True)
+class ProfileForm(ModelForm):
+    """What people may change about themselves. The email has its own page, because a new one must be checked."""
+    PHOTO_FORMATS = ('JPEG', 'PNG', 'WEBP')
+    PHOTO_MAX_BYTES = 5 * 1024 * 1024
 
     class Meta:
         model = get_user_model()
-        fields = ['profile_image', 'first_name', 'last_name', 'phone_number']
+        fields = ['first_name', 'last_name', 'phone_number', 'profile_image']
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.old_photo = self.instance.profile_image.name
+
+    def clean_profile_image(self):
+        photo = self.cleaned_data['profile_image']
+        if photo and 'profile_image' in self.changed_data:
+            if photo.size > self.PHOTO_MAX_BYTES:
+                raise forms.ValidationError('The photo is larger than 5 MB.')
+            # The format Pillow found in the file, not what its name says.
+            if photo.image.format not in self.PHOTO_FORMATS:
+                raise forms.ValidationError('Use a JPEG, PNG or WebP photo.')
+        return photo
+
+    def save(self, commit=True):
+        user = super().save(commit)
+        if commit and self.old_photo and self.old_photo != user.profile_image.name:
+            user.profile_image.storage.delete(self.old_photo)
+        return user
 
 
 class GroupForm(ModelForm):

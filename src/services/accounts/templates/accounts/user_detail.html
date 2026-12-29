@@ -4,7 +4,7 @@
 {% block title %}{{ object }}{% endblock %}
 {% block toolbar_actions %}
     {% if perms.accounts.change_user %}
-        <a class="btn" href="{% url 'accounts:user_update_full' object.pk %}">{% icon 'pencil' %} Edit</a>
+        <a class="btn" href="{% url 'accounts:user_update' object.pk %}">{% icon 'pencil' %} Edit</a>
         <a class="btn" href="{% url 'accounts:user-password-reset-view' object.pk %}">{% icon 'key' %} Set password</a>
     {% endif %}
     {% if perms.accounts.delete_user %}

@@ -36,7 +36,7 @@ class EscalationTests(TestCase):
 
     # ---- pages
     def test_manager_cannot_make_self_superuser(self):
-        for name in ('accounts:user_update_full', 'accounts:user_update'):
+        for name in ('accounts:user_update',):
             self.client.post(reverse(name, args=[self.manager.pk]), self.data(self.manager, is_staff='on', is_superuser='on'))
             self.manager.refresh_from_db()
             self.assertFalse(self.manager.is_superuser, name)
@@ -59,7 +59,7 @@ class EscalationTests(TestCase):
         by_group.groups.add(group)
         for target in (self.boss, self.stronger, inactive, by_group):
             password = target.password
-            for name in ('user_update_full', 'user_update', 'user-password-reset-view', 'user_delete'):
+            for name in ('user_update', 'user-password-reset-view', 'user_delete'):
                 with self.subTest(target=target.username, page=name):
                     url = reverse(f'accounts:{name}', args=[target.pk])
                     self.assertEqual(self.client.get(url).status_code, 403)
@@ -70,7 +70,7 @@ class EscalationTests(TestCase):
             self.assertEqual((fresh.password, fresh.email), (password, target.email))
 
     def test_manager_can_still_manage_a_member(self):
-        self.client.post(reverse('accounts:user_update_full', args=[self.member.pk]), self.data(self.member))
+        self.client.post(reverse('accounts:user_update', args=[self.member.pk]), self.data(self.member))
         self.member.refresh_from_db()
         self.assertEqual(self.member.first_name, 'A')
         self.client.post(reverse('accounts:user-password-reset-view', args=[self.member.pk]),
@@ -82,7 +82,7 @@ class EscalationTests(TestCase):
 
     def test_superuser_can_make_a_superuser(self):
         self.client.force_login(self.boss, backend=BACKEND)
-        self.client.post(reverse('accounts:user_update_full', args=[self.member.pk]),
+        self.client.post(reverse('accounts:user_update', args=[self.member.pk]),
                          self.data(self.member, is_staff='on', is_superuser='on'))
         self.member.refresh_from_db()
         self.assertTrue(self.member.is_superuser and self.member.is_staff)

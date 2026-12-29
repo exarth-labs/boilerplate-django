@@ -4,7 +4,7 @@ from pathlib import Path
 
 from django.conf import settings
 from django.contrib.auth import get_user_model
-from django.contrib.auth.models import Group, Permission
+from django.contrib.auth.models import Group
 from django.contrib.messages import constants
 from django.core.management import call_command
 from django.test import Client, RequestFactory, TestCase, override_settings
@@ -35,9 +35,9 @@ class UiTests(TestCase):
             None: ['website:home', 'account_login', 'account_signup', 'account_reset_password'],
             self.admin: ['website:home', 'dashboard:dashboard', 'accounts:user_list', 'accounts:user_create',
                          'whisper:emailnotification-list', 'accounts:permission_add', 'account_change_password',
-                         'account_logout', 'account_email',
+                         'account_logout', 'accounts:profile',
                          ('accounts:user_detail', self.member.pk), ('accounts:user_delete', self.member.pk),
-                         ('accounts:user_update_full', self.member.pk)],
+                         ('accounts:user_update', self.member.pk)],
         }
         for user, names in pages.items():
             if user:
@@ -90,7 +90,7 @@ class UiTests(TestCase):
         html = self.client.get(reverse('account_change_password')).content.decode()
         for url in (reverse('dashboard:dashboard'), reverse('accounts:user_list'), reverse('admin:index'),
                     reverse('whisper:emailnotification-list'),
-                    reverse('accounts:user_update_full', args=[self.member.pk])):
+                    reverse('accounts:user_update', args=[self.member.pk])):
             self.assertNotIn(f'href="{url}"', html)
         self.open_as(self.admin)
         response = self.client.get(reverse('dashboard:dashboard'))
@@ -98,9 +98,8 @@ class UiTests(TestCase):
         self.assertContains(response, 'data-bs-navbar-position="combined"')  # Tabler hides the sidebar without it
 
     def test_forms_have_one_form_tag_and_one_token(self):
-        self.member.user_permissions.add(Permission.objects.get(codename='change_user'))
         self.open_as(self.member)
-        html = self.client.get(reverse('accounts:user_update_full', args=[self.member.pk])).content.decode()
+        html = self.client.get(reverse('accounts:profile')).content.decode()
         content = html[html.index('<main'):]
         self.assertEqual(content.count('<form'), 1)
         self.assertEqual(content.count('csrfmiddlewaretoken'), 1)

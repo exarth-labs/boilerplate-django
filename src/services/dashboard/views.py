@@ -1,11 +1,7 @@
-from django.utils.decorators import method_decorator
-from django.views.generic import (
-    TemplateView
-)
+from django.views.generic import TemplateView
 
-from src.services.accounts.decorators import staff_required_decorator
+from src.services.accounts.mixins import StaffMixin
 
 
-@method_decorator(staff_required_decorator, name='dispatch')
-class DashboardView(TemplateView):
+class DashboardView(StaffMixin, TemplateView):
     template_name = 'dashboard/dashboard.html'

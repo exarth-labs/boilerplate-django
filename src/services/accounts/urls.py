@@ -1,7 +1,7 @@
 from django.urls import path
 from .views import (
     UserListView, UserDetailView, UserUpdateView, UserDeleteView, UserCreateView, UserPasswordResetView,
-    CrossAuthView, UserUpdateFullView, UserGroupPermissionCreateView,
+    CrossAuthView, ProfileView, UserGroupPermissionCreateView,
     UserGroupPermissionUpdateView, UserGroupPermissionDeleteView, UserPermissionUpdate,
 )
 
@@ -9,6 +9,7 @@ app_name = 'accounts'
 
 urlpatterns = [
     path('cross-auth/', CrossAuthView.as_view(), name='cross-auth'),
+    path('profile/', ProfileView.as_view(), name='profile'),
 ]
 
 urlpatterns += [
@@ -16,8 +17,7 @@ urlpatterns += [
     path('user/create/', UserCreateView.as_view(), name='user_create'),
     path('user/<int:pk>/', UserDetailView.as_view(), name='user_detail'),
     path('user/<int:pk>/delete/', UserDeleteView.as_view(), name='user_delete'),
-    path('user/<int:pk>/update/', UserUpdateFullView.as_view(), name='user_update_full'),
-    path('user/<int:pk>/change/', UserUpdateView.as_view(), name='user_update'),
+    path('user/<int:pk>/update/', UserUpdateView.as_view(), name='user_update'),
     path('user/<int:pk>/password/reset/', UserPasswordResetView.as_view(), name='user-password-reset-view'),
 ]
 

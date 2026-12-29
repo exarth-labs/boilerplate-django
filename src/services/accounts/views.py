@@ -2,22 +2,23 @@ from django.contrib import messages
 from django.contrib.auth.forms import AdminPasswordChangeForm
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth.models import Group, Permission
-from django.core.exceptions import PermissionDenied
 from django.shortcuts import redirect, render, get_object_or_404
 from django.urls import reverse_lazy
 from django.views.generic import View, DetailView, UpdateView, CreateView, DeleteView, ListView
 from django.contrib.auth import get_user_model
 
 from .filters import UserFilter
-from .forms import UserCreateForm, UserUpdateForm, UserUpdateLimitedForm, GroupForm
+from .forms import UserCreateForm, UserUpdateForm, ProfileForm, GroupForm
 from .mixins import ManagedUserMixin, StaffMixin, SuperUserMixin
 from .models import User
 from src.core.mixins import CustomPermissionMixin
 
 
 class CrossAuthView(LoginRequiredMixin, View):
+    """Where people land after login."""
+
     def get(self, request):
-        return redirect('dashboard:dashboard')
+        return redirect('dashboard:dashboard' if request.user.is_staff else 'accounts:profile')
 
 
 class UserListView(StaffMixin, CustomPermissionMixin, ListView):
@@ -93,38 +94,22 @@ class UserUpdateView(StaffMixin, CustomPermissionMixin, ManagedUserMixin, Update
 
     def get_success_url(self):
         messages.success(self.request, "User updated successfully.")
-        return self.request.META.get('HTTP_REFERER', '/')
+        return reverse_lazy('accounts:user_detail', kwargs={'pk': self.object.pk})
 
 
-class UserUpdateFullView(LoginRequiredMixin, CustomPermissionMixin, ManagedUserMixin, UpdateView):
-    model = User
-    permission_prefix = 'accounts'
-    permission_action = 'change'
+class ProfileView(LoginRequiredMixin, UpdateView):
+    """Everyone's own profile."""
+    form_class = ProfileForm
+    template_name = 'accounts/profile.html'
+    success_url = reverse_lazy('accounts:profile')
 
-    def dispatch(self, request, *args, **kwargs):
-        if not request.user.is_authenticated:
-            return self.handle_no_permission()
+    def get_object(self, queryset=None):
+        # A second copy, so a rejected form does not change the name shown in the menu.
+        return User.objects.get(pk=self.request.user.pk)
 
-        user = get_object_or_404(User, pk=self.kwargs['pk'])
-        if request.user.is_staff or request.user == user:
-            return super().dispatch(request, *args, **kwargs)
-
-        raise PermissionDenied("You are not allowed to perform this action")
-
-    def get_form_class(self):
-        if self.request.user.is_staff:
-            return UserUpdateForm
-        return UserUpdateLimitedForm
-
-    def get_form_kwargs(self):
-        kwargs = super().get_form_kwargs()
-        if self.request.user.is_staff:
-            kwargs['actor'] = self.request.user
-        return kwargs
-
-    def get_success_url(self):
-        messages.success(self.request, "Profile updated successfully.")
-        return self.request.META.get('HTTP_REFERER', '/')
+    def form_valid(self, form):
+        messages.success(self.request, "Your profile is saved.")
+        return super().form_valid(form)
 
 
 class UserDeleteView(StaffMixin, CustomPermissionMixin, ManagedUserMixin, DeleteView):
@@ -149,7 +134,8 @@ class UserPasswordResetView(StaffMixin, CustomPermissionMixin, ManagedUserMixin,
         form = AdminPasswordChangeForm(data=request.POST, user=user)
         if form.is_valid():
             form.save(commit=True)
-            messages.success(request, f"{user.get_full_name()} password changed successfully.")
+            messages.success(request, f"The password of {user} is changed.")
+            return redirect('accounts:user_detail', pk=user.pk)
         return render(request, 'accounts/admin_password_reset.html', {'form': form, 'object': user})
 
 
