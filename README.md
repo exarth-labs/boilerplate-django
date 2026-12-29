@@ -1,215 +1,70 @@
 # Django Boilerplate
 
-A production-ready Django boilerplate with authentication, REST API, and modern tooling.
+A starting point for new Django projects: accounts, groups and permissions, an email log and reusable list, form and delete views.
 
-## ✨ Features
+> **Version 2 is in progress.** Pages have no design yet, and migrations are not in the repo yet. Do not use this branch in a live project.
 
-- 🔐 **Authentication**: django-allauth with social login (Google), MFA support
-- 🔄 **REST API**: Django REST Framework with dj-rest-auth
-- 📝 **Forms**: Crispy Forms with Bootstrap 5
-- 📧 **Email**: Mailchimp Transactional (Mandrill) integration
-- 📱 **Phone**: Phone number field support
-- 🔍 **Filtering**: Django Filter for querysets
-- 📖 **API Docs**: Swagger/OpenAPI via drf-yasg
+## What is inside
 
----
+- Django 6.1 on Python 3.12 or newer
+- Login by email, password reset and Google login code, with django-allauth
+- User list, user forms, groups and permissions for staff
+- Email sending over SMTP, with a log and retry
+- Crispy Forms (Bootstrap 5) and django-filter
 
-## 🚀 Quick Start
-
-### Prerequisites
-
-- Python 3.10+
-- pip (Python package manager)
-- Git
-
-### Installation
-
-#### Option 1: Using Setup Script (Recommended)
+## Start
 
 ```bash
-# Clone the repository
 git clone <repository-url>
-cd boilerplate-django
+cd <folder>
 
-# Run the setup script
-chmod +x docs/bash/setup.sh
-./docs/bash/setup.sh
-```
-
-#### Option 2: Manual Installation
-
-```bash
-# Clone the repository
-git clone <repository-url>
-cd boilerplate-django
-
-# Create virtual environment
-python3 -m venv venv
-
-# Activate virtual environment
-source venv/bin/activate  # On macOS/Linux
-# venv\Scripts\activate   # On Windows
-
-# Install dependencies
+python3.12 -m venv venv
+source venv/bin/activate
 pip install -r requirements.txt
 
-# Copy environment file
-cp docs/configs/.env .env
-
-# Run migrations
-python manage.py migrate
-
-# Collect static files
-python manage.py collectstatic --noinput
-
-# Create superuser
-python manage.py createsuperuser
-
-# Run the development server
-python manage.py runserver
-```
-
----
-
-## 📁 Project Structure
-
-```
-boilerplate-django/
-├── root/                   # Django project settings
-│   ├── settings.py         # Main settings file
-│   ├── urls.py             # Root URL configuration
-│   └── wsgi.py             # WSGI configuration
-├── src/                    # Application modules
-│   ├── core/               # Core app (models, helpers, signals)
-│   ├── services/           # Backend services
-│   │   ├── accounts/       # User accounts & authentication
-│   │   └── dashboard/      # Dashboard functionality
-│   └── web/                # Frontend web apps
-│       └── website/        # Public website
-├── templates/              # HTML templates
-├── static/                 # Static assets (CSS, JS, images)
-├── media/                  # User-uploaded files
-├── docs/                   # Documentation & scripts
-│   ├── bash/               # Bash utility scripts
-│   └── configs/            # Configuration templates
-└── manage.py               # Django management script
-```
-
----
-
-## 🔧 Configuration
-
-### Environment Variables
-
-The project uses `django-environ` for environment variable management. Create a `.env` file in the project root:
-
-```bash
 cp docs/configs/.env.example .env
-```
 
-Key environment variables:
-
-| Variable | Description | Default |
-|----------|-------------|---------|
-| `DEBUG` | Enable debug mode | `True` |
-| `SECRET_KEY` | Django secret key | Required |
-| `ENVIRONMENT` | Environment type (`local`/`server`) | `local` |
-| `DOMAIN` | Site domain | `localhost:8000` |
-| `PROTOCOL` | HTTP or HTTPS | `http` |
-| `ALLOWED_HOSTS` | Comma-separated list of hosts | `localhost,127.0.0.1` |
-| `SITE_ID` | Django site ID | `1` |
-| `DB_*` | Database configuration | SQLite (local) |
-
----
-
-## 📜 Bash Scripts
-
-All scripts are located in `docs/bash/` and can be run from any directory:
-
-```bash
-# Make scripts executable (first time only)
-chmod +x docs/bash/*.sh
-```
-
-| Script | Description |
-|--------|-------------|
-| `setup.sh` | Complete project setup (venv, deps, migrations, static) |
-| `migrations.sh` | Run migrations for all apps |
-| `migrations_clean.sh` | Clean all migration files (with confirmation) |
-| `requirements.sh` | Install/update Python dependencies |
-| `static.sh` | Collect static files |
-| `superuser.sh` | Create admin superuser |
-
----
-
-## 🗄️ Database Migrations
-
-### Run migrations for all apps:
-
-```bash
-./docs/bash/migrations.sh
-```
-
-### Or manually:
-
-```bash
-python manage.py makemigrations company projects resources services website
+python manage.py makemigrations core accounts whisper
 python manage.py migrate
-```
-
-### Clean migrations (fresh start):
-
-```bash
-./docs/bash/migrations_clean.sh
-```
-
----
-
-## 👤 Admin Access
-
-### Create superuser:
-
-```bash
-./docs/bash/superuser.sh
-```
-
-Default credentials (for development):
-- **Email:** mark@exarth.com
-- **Username:** mark
-- **Password:** mark
-
-Access admin panel at: `http://localhost:8000/admin/`
-
----
-
-## 🖥️ Running the Server
-
-### Development:
-
-```bash
+python manage.py createsuperuser
 python manage.py runserver
 ```
 
-### With specific port:
+Then open `http://localhost:8000/`. The admin is at `/admin/`.
+
+`docs/bash/setup.sh` runs the same steps. There is no default user or password: `createsuperuser` asks you for them.
+
+## Settings
+
+Settings are read from `.env`. `docs/configs/.env.example` is for your computer and `docs/configs/.env.production` for a server.
+
+| Variable | Use |
+|---|---|
+| `SECRET_KEY` | Required. Use a different long random value for each project and server |
+| `DEBUG` | `True` only on your computer |
+| `ENVIRONMENT` | `local` uses SQLite, `server` uses the `DB_*` values |
+| `DOMAIN`, `PROTOCOL`, `ALLOWED_HOSTS` | The address of the site |
+| `EMAIL_*`, `DEFAULT_FROM_EMAIL` | SMTP account that sends the emails |
+
+## Folders
+
+| Path | Holds |
+|---|---|
+| `root/` | Settings and main URLs |
+| `src/core/` | Shared view mixins, template tags and the app name and logo record |
+| `src/services/accounts/` | Users, groups and permissions |
+| `src/services/dashboard/` | Staff home page |
+| `src/apps/whisper/` | Email sending and log |
+| `src/website/` | Public home page |
+| `templates/` | Shared templates and error pages |
+| `docs/` | Scripts and `.env` templates |
+
+## Tests
 
 ```bash
-python manage.py runserver 0.0.0.0:8080
+python manage.py test
 ```
 
----
+## License
 
-## 📦 Apps Overview
-
-| App | Path | Description |
-|-----|------|-------------|
-| `company` | `src/services/company/` | Company info, team, about pages |
-| `projects` | `src/services/projects/` | Portfolio and project showcase |
-| `resources` | `src/services/resources/` | Resources and downloads |
-| `services` | `src/services/services/` | Service offerings |
-| `website` | `src/website/` | Main website, homepage, contact |
-
----
-
-## 📄 License
-
-This project is proprietary software owned by Exarth Corporation. All rights reserved.
+MIT. See [LICENSE](LICENSE).

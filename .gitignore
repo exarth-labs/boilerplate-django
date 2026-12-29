@@ -211,3 +211,6 @@ media/
 .idea
 migrations/
 assets/
+
+# macOS
+.DS_Store
