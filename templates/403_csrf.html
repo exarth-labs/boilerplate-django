@@ -1,0 +1,5 @@
+{% extends 'layouts/error.html' %}
+{# Shown when a form is sent with an old or missing security token. #}
+{% block subtitle %}This form has expired{% endblock %}
+{% block title %}This form has expired{% endblock %}
+{% block message %}Nothing was saved. Go back, reload the page and send the form again. If this keeps happening, allow cookies for this site.{% endblock %}

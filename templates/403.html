@@ -1,6 +1,4 @@
-{% extends 'base.html' %}
+{% extends 'layouts/error.html' %}
 {% block subtitle %}Not allowed{% endblock %}
-{% block content %}
-    <h1>Not allowed</h1>
-    <p>You do not have permission to open this page.</p>
-{% endblock %}
+{% block title %}Not allowed{% endblock %}
+{% block message %}You do not have permission to open this page.{% endblock %}

@@ -1,0 +1,5 @@
+{% load allauth %}
+<form method="{{ attrs.method }}"{% if attrs.action %} action="{{ attrs.action }}"{% endif %}>
+    {% slot body %}{% endslot %}
+    <div class="btn-list">{% slot actions %}{% endslot %}</div>
+</form>

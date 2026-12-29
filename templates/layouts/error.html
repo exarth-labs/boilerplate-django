@@ -1,0 +1,6 @@
+{% extends 'layouts/center.html' %}
+{% block content %}
+    <h1 class="h2">{% block title %}{% endblock %}</h1>
+    <p class="text-secondary">{% block message %}{% endblock %}</p>
+    {% block action %}<a class="btn btn-primary w-100" href="{% url 'website:home' %}">Go to the home page</a>{% endblock %}
+{% endblock %}

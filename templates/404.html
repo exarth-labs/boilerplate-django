@@ -1,6 +1,4 @@
-{% extends 'base.html' %}
+{% extends 'layouts/error.html' %}
 {% block subtitle %}Page not found{% endblock %}
-{% block content %}
-    <h1>Page not found</h1>
-    <p>This page does not exist or has moved.</p>
-{% endblock %}
+{% block title %}Page not found{% endblock %}
+{% block message %}This page does not exist or has moved.{% endblock %}

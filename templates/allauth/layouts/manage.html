@@ -1,0 +1,8 @@
+{% extends 'layouts/app.html' %}
+{# Account pages for logged-in people. allauth writes the title inside the content. #}
+{% block header %}{% endblock %}
+{% block main %}
+    <div class="container-narrow">
+        <div class="card"><div class="card-body">{% block content %}{% endblock %}</div></div>
+    </div>
+{% endblock %}
