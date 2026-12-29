@@ -3,10 +3,11 @@ from django.urls import path, include, re_path
 from django.views.generic import TemplateView
 from django.views.static import serve
 
-from root.settings import ENVIRONMENT, MEDIA_ROOT, STATIC_ROOT
+from root.settings import ENVIRONMENT, STATIC_ROOT
 from src.core.handlers import (
     handler404, handler500
 )
+from src.core.media import media
 
 urlpatterns = []
 
@@ -35,7 +36,7 @@ urlpatterns += [
 
 """ STATIC AND MEDIA FILES ----------------------------------------------------------------------------------------- """
 urlpatterns += [
-    re_path(r'^media/(?P<path>.*)$', serve, {'document_root': MEDIA_ROOT}),
+    path('media/<path:path>', media),
     re_path(r'^static/(?P<path>.*)$', serve, {'document_root': STATIC_ROOT}),
     path('robots.txt', TemplateView.as_view(template_name="robots.txt", content_type="text/plain")),
 ]
