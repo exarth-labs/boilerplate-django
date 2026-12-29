@@ -1,6 +1,7 @@
+import time
+
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied
-from django.core.paginator import Paginator
 from django.db import OperationalError, transaction
 from django.shortcuts import get_object_or_404, redirect
 from django.template import loader
@@ -8,10 +9,6 @@ from django.http import HttpResponse
 from django.urls import reverse
 from django.views import View
 from django.views.generic import ListView, DetailView, CreateView, UpdateView
-import time
-
-from src.core.bll import get_list_header_stats
-from src.core.forms import get_dynamic_crispy_form
 
 
 class CustomPermissionMixin:
@@ -24,7 +21,6 @@ class CustomPermissionMixin:
 
     def check_permission(self, user):
         permission_name = self.get_permission_name()
-        # print(permission_name)
         if permission_name:
             if not user.has_perm(permission_name):
                 raise PermissionDenied("You do not have permission to access this.")
@@ -48,13 +44,8 @@ class CoreListViewMixin(CustomPermissionMixin, ListView):
     permission_action = 'view'
     permission_prefix = None
     model = None
-    form_class = None
     paginate_by = 20
     filter_class = None
-    aggregation_fields = None
-
-    def get_list_header(self, qs):
-        return get_list_header_stats(qs, self.aggregation_fields)
 
     def get_qs(self):
         """
@@ -62,13 +53,6 @@ class CoreListViewMixin(CustomPermissionMixin, ListView):
         Override this method if you need to customize the queryset.
         """
         return self.model.objects.all()
-
-    def get_form_class(self):
-        if self.form_class is not None:
-            return self.form_class
-        if self.model is None:
-            raise ValueError("You must set the model attribute before calling get_form_class")
-        return get_dynamic_crispy_form(self.model)
 
     def get_queryset(self):
         queryset = self.get_qs()
@@ -80,75 +64,20 @@ class CoreListViewMixin(CustomPermissionMixin, ListView):
     def get_context_data(self, **kwargs):
         # noinspection PyProtectedMember
         context = super().get_context_data(**kwargs)
-        queryset_qs = self.get_queryset()
-
-        _form_class = self.get_form_class()
-        object_forms = {obj.id: _form_class(instance=obj) for obj in context['object_list']}
-
-        context['form'] = _form_class
         context['filter_form'] = self.filterset.form if self.filter_class else None
-        context['object_forms'] = object_forms
-        context['model_class'] = self.model
-        context['list_header'] = self.get_list_header(queryset_qs) if self.aggregation_fields else None
         context['model_verbose_name'] = self.model._meta.verbose_name.capitalize()
         context['model_verbose_name_plural'] = self.model._meta.verbose_name_plural.capitalize()
         return context
 
 
 class CoreDetailViewMixin(CustomPermissionMixin, DetailView):
-    """
-    'related_data': {
-      'items': {
-        'verbose_name': 'Invoice item',
-        'verbose_name_plural': 'Invoice items',
-        'model_class': <InvoiceItemModel>,
-        'objects': <QuerySet [...InvoiceItem instances...]>,
-        'update_forms': {5: <InvoiceItemForm>, 4: <InvoiceItemForm>},
-        'create_form': <InvoiceItemForm>,
-        'page_obj': None
-      }
-    }
-    """
-    related_object_managers = []
     permission_action = 'view'
     permission_prefix = None
-    form_class = None
-
-    def get_object(self, queryset=None):
-        return get_object_or_404(
-            self.model,
-            pk=self.kwargs.get('pk'),
-        )
-
-    def get_related_object_managers(self):
-        return self.related_object_managers or []
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-
-        # MAIN OBJECT - DETAIL
         context['model_verbose_name'] = self.model._meta.verbose_name.capitalize()
         context['model_verbose_name_plural'] = self.model._meta.verbose_name_plural.capitalize()
-        context['update_form'] = self.form_class(instance=self.object) if self.form_class else None
-
-        related_data = {}
-        for manager in self.get_related_object_managers():
-            related_name = manager.related_name
-            objs, forms, page_obj = manager.get_objects_and_forms(self.object, self.request)
-
-            model_meta = manager.model_class._meta
-
-            related_data[related_name] = {
-                'verbose_name': model_meta.verbose_name.capitalize(),
-                'verbose_name_plural': model_meta.verbose_name_plural.capitalize(),
-                'model_class': manager.get_model(),
-                'objects': objs,
-                'update_forms': forms,
-                'create_form': manager.get_create_form(self.object),
-                'page_obj': page_obj,
-            }
-
-        context['related_data'] = related_data
         return context
 
 

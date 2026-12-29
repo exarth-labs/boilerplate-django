@@ -2,7 +2,6 @@ from django.db import models
 from django.contrib.auth.models import AbstractUser
 from django_resized import ResizedImageField
 
-from src.core.bll import get_action_urls
 from src.core.models import phone_number_null_or_validator
 
 
@@ -27,8 +26,6 @@ class User(AbstractUser):
     REQUIRED_FIELDS = ["username"]
     USERNAME_FIELD = "email"
 
-    allowed_actions = ['delete', 'detail', 'list']
-
     class Meta:
         ordering = ['-id']
         verbose_name = 'User'
@@ -41,12 +38,6 @@ class User(AbstractUser):
         if self.profile_image:
             self.profile_image.delete(save=False)
         super().delete(*args, **kwargs)
-
-    def get_display_fields(self):
-        return ['id', 'first_name', 'last_name', 'email', 'user_type', 'is_active', 'is_staff']
-
-    def get_action_urls(self, user):
-        return get_action_urls(self, user, True)
 
     def save(self, *args, **kwargs):
         if (self.is_staff or self.is_superuser) and self.user_type == UserType.client:

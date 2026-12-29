@@ -2,19 +2,17 @@ from django.contrib import messages
 from django.contrib.auth.forms import AdminPasswordChangeForm, PasswordChangeForm
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth.models import Group, Permission
-from django.contrib.contenttypes.models import ContentType
 from django.core.exceptions import PermissionDenied
-from django.core.paginator import Paginator
 from django.shortcuts import redirect, render, get_object_or_404
 from django.urls import reverse_lazy
-from django.views.generic import View, DetailView, UpdateView, CreateView, DeleteView, ListView, TemplateView
+from django.views.generic import View, DetailView, UpdateView, CreateView, DeleteView, ListView
 from django.contrib.auth import logout, get_user_model
 
 from .filters import UserFilter
 from .forms import UserCreateForm, UserUpdateForm, UserUpdateLimitedForm, GroupForm
 from .mixins import StaffMixin, SuperUserMixin
 from .models import User
-from ...core.mixins import CustomPermissionMixin
+from src.core.mixins import CustomPermissionMixin
 
 
 class LogoutView(LoginRequiredMixin, View):

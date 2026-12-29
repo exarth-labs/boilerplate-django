@@ -17,42 +17,9 @@
         </li>
     {% endif %}
 
-    {% if request.user.is_superuser or perms.management.view_country or perms.management.view_state or perms.whisper.view_emailnotification %}
-
+    {% if request.user.is_superuser or perms.whisper.view_emailnotification %}
         <li class="nav-item">
-            <a class="nav-link menu-link" href="#sidebarPages3" data-bs-toggle="collapse" role="button"
-               aria-expanded="false"
-               aria-controls="sidebarPages3">
-                <i class="ri ri-bell-fill"></i> <span data-key="t-pages">Management</span>
-            </a>
-            <div class="collapse menu-dropdown" id="sidebarPages3">
-                <ul class="nav nav-sm flex-column">
-
-                    {% if request.user.is_superuser or perms.management.view_country %}
-
-                        <li class="nav-item">
-                            <a href="{% url 'management:country_list' %}" class="nav-link"
-                               data-key="t-starter">Countries</a>
-                        </li>
-                    {% endif %}
-
-                    {% if request.user.is_superuser or perms.management.view_state %}
-
-                        <li class="nav-item">
-                            <a href="{% url 'management:state_list' %}" class="nav-link"
-                               data-key="t-starter">States</a>
-                        </li>
-                    {% endif %}
-
-                    {% if request.user.is_superuser or perms.whisper.view_emailnotification %}
-                        <li class="nav-item">
-                            <a href="{% url 'whisper:emailnotification-list' %}" class="nav-link"
-                               data-key="t-starter">Emails</a>
-                        </li>
-                    {% endif %}
-
-                </ul>
-            </div>
+            <a class="nav-link menu-link" href="{% url 'whisper:emailnotification-list' %}">Emails</a>
         </li>
     {% endif %}
 

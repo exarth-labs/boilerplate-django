@@ -1,4 +1,4 @@
-from django.urls import path, include
+from django.urls import path
 from .views import (
     UserListView, UserDetailView, UserUpdateView, UserDeleteView, UserCreateView, UserPasswordResetView,
     LogoutView, CrossAuthView, UserUpdateFullView, UserPasswordChangeView, UserGroupPermissionCreateView,
@@ -10,7 +10,6 @@ app_name = 'accounts'
 urlpatterns = [
     path('logout/', LogoutView.as_view(), name='logout'),
     path('cross-auth/', CrossAuthView.as_view(), name='cross-auth'),
-    # path('signup/', SignUpView.as_view(), name='account-signup'),
 ]
 
 urlpatterns += [

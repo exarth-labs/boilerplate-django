@@ -4,7 +4,7 @@ from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.models import Group
 from django.forms import ModelForm
 from crispy_forms.helper import FormHelper
-from crispy_forms.layout import Layout, Row, Column, Div, HTML
+from crispy_forms.layout import Layout, Row, Column
 
 
 class UserCreateForm(UserCreationForm):
@@ -111,19 +111,6 @@ class UserUpdateForm(ModelForm):
         )
 
 
-""" OTHER """
-
-
-class UserProfileForm(ModelForm):
-
-    class Meta:
-        model = get_user_model()
-        fields = [
-            'profile_image', 'first_name', 'last_name',
-            'phone_number'
-        ]
-
-
 class UserUpdateLimitedForm(ModelForm):
     first_name = forms.CharField(max_length=150, required=True)
     last_name = forms.CharField(max_length=150, required=True)
@@ -137,5 +124,3 @@ class GroupForm(ModelForm):
     class Meta:
         model = Group
         fields = "__all__"
-
-

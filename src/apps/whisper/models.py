@@ -2,8 +2,6 @@ from django.db import models
 from django.contrib.contenttypes.fields import GenericForeignKey
 from django.contrib.contenttypes.models import ContentType
 
-from src.core.bll import get_action_urls
-
 STATUS_CHOICES = [
     ('pending', 'Pending'),
     ('sent', 'Sent'),
@@ -13,8 +11,6 @@ STATUS_CHOICES = [
 
 
 class EmailNotification(models.Model):
-    allowed_actions = ["list"]
-
     subject = models.CharField(max_length=255)
     body = models.TextField()
     recipient = models.EmailField()
@@ -36,11 +32,3 @@ class EmailNotification(models.Model):
 
     def __str__(self):
         return f"Email to {self.recipient} at {self.updated_at if self.updated_at else 'Not Sent'}"
-
-    @property
-    def get_display_fields(self):
-        """Return fields that should be displayed in the template."""
-        return ['subject', 'recipient', 'status', 'failed_attempts', 'created_at']
-
-    def get_action_urls(self, user):
-        return get_action_urls(self, user)

@@ -7,5 +7,3 @@ class AccountsConfig(AppConfig):
     verbose_name_plural = 'Accounts'
     default_auto_field = 'django.db.models.BigAutoField'
 
-    def ready(self):
-        import src.services.accounts.signals #noqa

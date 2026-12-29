@@ -69,7 +69,6 @@ INSTALLED_APPS = [
     'src.services.accounts.apps.AccountsConfig',
     'src.services.dashboard.apps.DashboardConfig',
     'src.website.apps.WebsiteConfig',
-    'src.services.management.apps.ManagementConfig',
 
     # mailchimp
     'mailchimp_transactional',

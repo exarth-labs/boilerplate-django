@@ -7,5 +7,3 @@ class CoreConfig(AppConfig):
     verbose_name_plural = 'Core'
     default_auto_field = 'django.db.models.BigAutoField'
 
-    def ready(self):
-        import src.core.signals

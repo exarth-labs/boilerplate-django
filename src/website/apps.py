@@ -7,5 +7,3 @@ class WebsiteConfig(AppConfig):
     verbose_name_plural = 'Website'
     default_auto_field = 'django.db.models.BigAutoField'
 
-    def ready(self):
-        import src.core.signals  # noqa
