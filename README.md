@@ -10,6 +10,7 @@ A starting point for new Django projects: accounts, groups and permissions, an e
 - Login by confirmed email, sign-up, password reset, email change and Google login code, with django-allauth
 - A profile page for everyone: name, phone, photo, email and password
 - Two-factor login with an app or a passkey, recovery codes, login by emailed code, lockout, automatic logout and a list of your devices
+- An audit log of logins, failed logins, and changes to users, groups and permissions
 - User list and forms for staff, groups and permissions for superusers
 - Email sending over SMTP, with a log and retry
 - Pages built with [Tabler](https://tabler.io) (Bootstrap 5): top menu, light and dark theme, phone layout, error pages
@@ -67,6 +68,7 @@ Copy `docs/configs/.env.example` for your computer and `docs/configs/.env.produc
 - **Automatic logout:** after `SESSION_IDLE_MINUTES` (60) without a click, and when the browser closes.
 - **Content security policy:** browsers load only our own files. Add other addresses to `SECURE_CSP` in `root/settings/base.py`.
 - **Encrypted fields:** use `EncryptedTextField` from `src/core/encryption.py` for values such as ID numbers or tokens. They cannot be searched. Keep a copy of `FIELD_ENCRYPTION_KEYS` outside the server: without it these values and all authenticator apps are lost.
+- **Audit log:** at `/audit/`, for staff with the `view_auditevent` permission. It is read only, also in `/admin/`. It watches users and groups: add your own events with `record()` from `src/apps/audit/main.py`, never with secrets in them. Run `python manage.py delete_old_audit_events --days 365` from time to time.
 - **Behind a proxy:** set `BEHIND_PROXY=True` and `PROXY_COUNT`. With a wrong value, the login limits count the wrong address.
 
 ### On a server
@@ -85,7 +87,7 @@ Every page extends one layout from `templates/layouts/`: `app.html` (top menu, f
 - **Icons:** `{% load core_tags %}{% icon 'users' %}`. `static/img/icons.svg` holds them and says how to add one.
 - **Name, logo and favicon:** the Application record in `/admin/`. Until a logo is uploaded, the Exarth logo from `static/img/` is used.
 - **Colours and corners:** the `data-bs-theme-*` attributes on `<html>` in `templates/base.html` and `templates/500.html`. The site opens in the light theme until a person picks dark.
-- Keep scripts and styles in `static/`. Inline ones fail the tests, because the coming content security policy blocks them. Nothing is loaded from a CDN.
+- Keep scripts and styles in `static/`. Inline ones fail the tests, because the content security policy blocks them. Nothing is loaded from a CDN.
 
 ## Migrations
 
@@ -99,6 +101,7 @@ Migrations are part of the code. After a model change, run `python manage.py mak
 | `src/core/` | Shared view mixins, template tags, access to uploaded files, and the app name and logo record |
 | `src/services/accounts/` | Users, groups and permissions |
 | `src/services/dashboard/` | Staff home page |
+| `src/apps/audit/` | Audit log |
 | `src/apps/whisper/` | Email sending and log |
 | `src/website/` | Public home page |
 | `templates/` | Layouts, shared parts, login and error pages |

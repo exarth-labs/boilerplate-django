@@ -50,6 +50,7 @@ INSTALLED_APPS = [
 
     # OTHER APPS
     'src.apps.whisper.apps.WhisperConfig',
+    'src.apps.audit.apps.AuditConfig',
 
     # YOUR APPS
     'src.core.apps.CoreConfig',

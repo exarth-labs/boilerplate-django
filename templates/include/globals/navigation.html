@@ -15,6 +15,10 @@
     {% url 'whisper:emailnotification-list' as link %}
     {% include 'include/globals/nav_item.html' with icon_name='mail' label='Emails' %}
 {% endif %}
+{% if request.user.is_staff and perms.audit.view_auditevent %}
+    {% url 'audit:event_list' as link %}
+    {% include 'include/globals/nav_item.html' with icon_name='history' label='Audit log' %}
+{% endif %}
 {% if request.user.is_superuser %}
     {% url 'admin:index' as link %}
     {% include 'include/globals/nav_item.html' with icon_name='settings' label='Admin' %}

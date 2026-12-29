@@ -15,6 +15,7 @@ urlpatterns = []
 urlpatterns += [
     path('admin/', admin.site.urls),
     path('whisper/', include('src.apps.whisper.urls')),
+    path('audit/', include('src.apps.audit.urls')),
 ]
 
 """ INTERNAL REQUIRED APPS ----------------------------------------------------------------------------------------- """
