@@ -6,20 +6,13 @@ from django.core.exceptions import PermissionDenied
 from django.shortcuts import redirect, render, get_object_or_404
 from django.urls import reverse_lazy
 from django.views.generic import View, DetailView, UpdateView, CreateView, DeleteView, ListView
-from django.contrib.auth import logout, get_user_model
+from django.contrib.auth import get_user_model
 
 from .filters import UserFilter
 from .forms import UserCreateForm, UserUpdateForm, UserUpdateLimitedForm, GroupForm
 from .mixins import StaffMixin, SuperUserMixin
 from .models import User
 from src.core.mixins import CustomPermissionMixin
-
-
-class LogoutView(LoginRequiredMixin, View):
-
-    def get(self, request):
-        logout(request)
-        return redirect('account_login')
 
 
 class CrossAuthView(LoginRequiredMixin, View):

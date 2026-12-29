@@ -1,5 +1,4 @@
 {% load i18n %}
-{% load core_tags %}
 
 <!DOCTYPE html>
 <html lang="en">
@@ -50,7 +49,7 @@
                                 </a>
                             </div>
                             <div style="margin-top: 10px; color: #a0aec0; font-size: 0.85rem;">
-                                &copy; {{ now.year }} {{ app.name }}. All rights reserved.
+                                &copy; {% now "Y" %} {{ app.name }}. All rights reserved.
                             </div>
                         </td>
                     </tr>

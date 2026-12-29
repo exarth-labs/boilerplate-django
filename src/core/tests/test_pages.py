@@ -52,10 +52,28 @@ class PageTests(TestCase):
                 self.assertIn(self.client.get(url).status_code, (403, 404))
 
     def test_public_pages_open_without_login(self):
-        for name in ('account_login', 'account_signup', 'account_reset_password'):
+        for name in ('website:home', 'account_login', 'account_signup', 'account_reset_password'):
             with self.subTest(name=name):
                 self.assertEqual(self.client.get(reverse(name)).status_code, 200)
         self.assertEqual(self.client.get('/robots.txt').status_code, 200)
 
     def test_unknown_page_is_404(self):
-        self.assertEqual(self.client.get('/no-such-page/').status_code, 404)
+        response = self.client.get('/no-such-page/')
+        self.assertContains(response, 'Page not found', status_code=404)
+
+    def test_logout_needs_post(self):
+        self.client.force_login(self.admin, backend='django.contrib.auth.backends.ModelBackend')
+        self.client.get(reverse('account_logout'))
+        self.assertIn('_auth_user_id', self.client.session)
+        self.client.post(reverse('account_logout'))
+        self.assertNotIn('_auth_user_id', self.client.session)
+
+    def test_user_list_filter_and_pages(self):
+        User.objects.bulk_create(
+            User(username=f'person{i}', email=f'person{i}@example.com') for i in range(60)
+        )
+        self.client.force_login(self.admin, backend='django.contrib.auth.backends.ModelBackend')
+        response = self.client.get(reverse('accounts:user_list'), {'username': 'person'})
+        self.assertContains(response, 'Page 1 of 2')
+        self.assertContains(response, '?page=2&amp;username=person')
+        self.assertNotContains(response, 'member@example.com')

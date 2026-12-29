@@ -1,7 +1,5 @@
 from django import template
 
-from root.settings import BASE_URL
-
 register = template.Library()
 
 
@@ -18,20 +16,8 @@ def relative_url(value, field_name, urlencode=None):
 
 
 @register.filter
-def image_or_placeholder(image):
-    if image:
-        return image.url
-    return "https://api.dicebear.com/9.x/glass/svg?seed=Felix"
-
-
-@register.filter
 def check_null(value):
     return value or "-"
-
-
-@register.filter
-def base_url(link):
-    return BASE_URL + link
 
 
 @register.simple_tag

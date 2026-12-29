@@ -37,6 +37,7 @@ class EmailNotificationViewTests(TestCase):
         self.email.refresh_from_db()
         self.assertEqual(self.email.status, 'sent')
         self.assertEqual(mail.outbox[0].to, ['to@example.com'])
+        self.assertIn('Body', mail.outbox[0].body)
         self.assertEqual(EmailNotification.objects.count(), 1)
 
     def test_retry_is_refused_without_permission(self):
