@@ -44,6 +44,7 @@ Settings are read from `.env`. `docs/configs/.env.example` is for your computer 
 | `DEBUG` | `True` only on your computer |
 | `ENVIRONMENT` | `local` uses SQLite, `server` uses the `DB_*` values |
 | `DOMAIN`, `PROTOCOL`, `ALLOWED_HOSTS` | The address of the site |
+| `SIGNUP_ENABLED` | `True` lets visitors create their own account. Off by default |
 | `EMAIL_*`, `DEFAULT_FROM_EMAIL` | SMTP account that sends the emails |
 
 ## Folders
