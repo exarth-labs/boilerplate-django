@@ -25,10 +25,10 @@ class UserCreateForm(UserCreationForm):
             "password2",
         )
         widgets = {
-            "first_name": forms.TextInput(attrs={"placeholder": "Marcus"}),
-            "last_name": forms.TextInput(attrs={"placeholder": "Merlin"}),
-            "email": forms.EmailInput(attrs={"placeholder": "admin@exarth.com"}),
-            "username": forms.TextInput(attrs={"placeholder": "admin"}),
+            "first_name": forms.TextInput(attrs={"placeholder": "First name"}),
+            "last_name": forms.TextInput(attrs={"placeholder": "Last name"}),
+            "email": forms.EmailInput(attrs={"placeholder": "name@example.com"}),
+            "username": forms.TextInput(attrs={"placeholder": "Username"}),
             "password1": forms.PasswordInput(attrs={"placeholder": "Password"}),
             "password2": forms.PasswordInput(attrs={"placeholder": "Confirm Password"}),
         }
@@ -82,10 +82,10 @@ class UserUpdateForm(ModelForm):
             "is_active",
         )
         widgets = {
-            "first_name": forms.TextInput(attrs={"placeholder": "Marcus"}),
-            "last_name": forms.TextInput(attrs={"placeholder": "Merlin"}),
-            "email": forms.EmailInput(attrs={"placeholder": "admin@exarth.com"}),
-            "username": forms.TextInput(attrs={"placeholder": "admin"}),
+            "first_name": forms.TextInput(attrs={"placeholder": "First name"}),
+            "last_name": forms.TextInput(attrs={"placeholder": "Last name"}),
+            "email": forms.EmailInput(attrs={"placeholder": "name@example.com"}),
+            "username": forms.TextInput(attrs={"placeholder": "Username"}),
         }
 
     def __init__(self, *args, **kwargs):

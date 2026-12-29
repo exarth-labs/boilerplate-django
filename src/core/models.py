@@ -14,14 +14,13 @@ def phone_number_null_or_validator(value):
 
 
 class Application(models.Model):
-    name = models.CharField(max_length=100, help_text='Application name', default='Exarth')
-    short_name = models.CharField(max_length=10, help_text='Your application short name', default='EX')
+    name = models.CharField(max_length=100, help_text='Application name', default='Django Boilerplate')
+    short_name = models.CharField(max_length=10, help_text='Your application short name', default='DB')
     tagline = models.CharField(
-        max_length=100, help_text='Your application business line', default='Your digital partner'
+        max_length=100, help_text='Your application business line', blank=True
     )
     description = models.TextField(
-        default="Your technology partner in innovations, automation and business intelligence.",
-        help_text='Application description'
+        blank=True, help_text='Application description'
     )
 
     favicon = models.ImageField(
@@ -39,26 +38,26 @@ class Application(models.Model):
     )
 
     contact_email1 = models.EmailField(
-        max_length=100, default='support@exarth.com', help_text='Application contact email 1'
+        max_length=100, blank=True, help_text='Application contact email 1'
     )
     contact_email2 = models.EmailField(
-        max_length=100, default='support@exarth.com', help_text='Application contact email 2'
+        max_length=100, blank=True, help_text='Application contact email 2'
     )
     contact_phone1 = PhoneNumberField(
-        help_text='Application contact phone 1', default='+923419387283'
+        help_text='Application contact phone 1', blank=True
     )
     contact_phone2 = PhoneNumberField(
-        help_text='Application contact phone 2', default='+923259575875'
+        help_text='Application contact phone 2', blank=True
     )
 
     address = models.CharField(
-        max_length=255, help_text='office address', default='123 Main St, Abbotabad, KPK Pakistan'
+        max_length=255, help_text='office address', blank=True
     )
-    latitude = models.DecimalField(max_digits=10, decimal_places=6, help_text='latitude', default=23.7)
-    longitude = models.DecimalField(max_digits=10, decimal_places=6, help_text='longitude', default=90.3)
+    latitude = models.DecimalField(max_digits=10, decimal_places=6, help_text='latitude', null=True, blank=True)
+    longitude = models.DecimalField(max_digits=10, decimal_places=6, help_text='longitude', null=True, blank=True)
 
     terms_url = models.URLField(
-        max_length=255, default='https://exarth.com/terms-of-use/', help_text='Terms and Conditions page link'
+        max_length=255, blank=True, help_text='Terms and Conditions page link'
     )
 
     version = models.CharField(max_length=10, help_text='Current version', default='1.0.0')
