@@ -1,4 +1,3 @@
-import datetime
 from pathlib import Path
 import environ
 
@@ -23,8 +22,6 @@ ALLOWED_HOSTS = str(env('ALLOWED_HOSTS')).split(',')
 CSRF_TRUSTED_ORIGINS = [f'{PROTOCOL}://{host}' for host in ALLOWED_HOSTS]
 LOGOUT_REDIRECT_URL = '/accounts/cross-auth/'
 LOGIN_REDIRECT_URL = '/accounts/cross-auth/'
-GOOGLE_CALLBACK_ADDRESS = f"{BASE_URL}/accounts/google/login/callback/"
-APPLE_CALLBACK_ADDRESS = f"{BASE_URL}/accounts/apple/login/callback/"
 
 ROOT_URLCONF = 'root.urls'
 AUTH_USER_MODEL = 'accounts.User'
@@ -46,20 +43,12 @@ INSTALLED_APPS = [
     'crispy_bootstrap5',
     'django_filters',
     'phonenumber_field',
-    'widget_tweaks',
 
     # WEB APPS
     'allauth',
     'allauth.account',
     'allauth.socialaccount',
     'allauth.socialaccount.providers.google',
-
-    # REST APPS
-    'rest_framework',
-    'rest_framework.authtoken',
-    'dj_rest_auth',
-    'dj_rest_auth.registration',
-    'drf_yasg',
 
     # OTHER APPS
     'src.apps.whisper.apps.WhisperConfig',
@@ -69,9 +58,6 @@ INSTALLED_APPS = [
     'src.services.accounts.apps.AccountsConfig',
     'src.services.dashboard.apps.DashboardConfig',
     'src.website.apps.WebsiteConfig',
-
-    # mailchimp
-    'mailchimp_transactional',
 ]
 
 MIDDLEWARE = [
@@ -96,22 +82,6 @@ AUTHENTICATION_BACKENDS = (
     'allauth.account.auth_backends.AuthenticationBackend',
     # YOUR BACKENDS
 )
-
-# CORS settings
-CORS_ALLOWED_ORIGINS = CSRF_TRUSTED_ORIGINS
-CORS_ALLOW_ALL_ORIGINS = False  # Only for development - remove in production
-CORS_ALLOW_CREDENTIALS = True
-CORS_ALLOW_HEADERS = [
-    'accept',
-    'accept-encoding',
-    'authorization',
-    'content-type',
-    'dnt',
-    'origin',
-    'user-agent',
-    'x-csrftoken',
-    'x-requested-with',
-]
 
 TEMPLATES = [
     {
@@ -191,11 +161,6 @@ EMAIL_HOST_USER = env('EMAIL_HOST_USER')
 EMAIL_HOST_PASSWORD = env('EMAIL_HOST_PASSWORD')
 EMAIL_PORT = env('EMAIL_PORT')
 DEFAULT_FROM_EMAIL = env('DEFAULT_FROM_EMAIL')
-
-# MAILCHIMP SETTINGS
-MAILCHIMP_API_KEY = env('MAILCHIMP_API_KEY')
-MAILCHIMP_FROM_EMAIL = env('MAILCHIMP_FROM_EMAIL')
-# EMAIL_HOST = "smtp.mandrillapp.com"
 
 """ STATIC CONFIGS --------------------------------------------------------------------------------  """
 STATIC_URL = '/static/'

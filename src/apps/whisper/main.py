@@ -3,10 +3,7 @@ from django.db.models import F
 from django.template.loader import render_to_string
 from django.utils.html import strip_tags
 
-import mailchimp_transactional as MailchimpTransactional
-from mailchimp_transactional.api_client import ApiClientError
-
-from root.settings import EMAIL_HOST_USER, MAILCHIMP_FROM_EMAIL, MAILCHIMP_API_KEY
+from root.settings import EMAIL_HOST_USER
 from src.apps.whisper.models import EmailNotification
 
 
@@ -71,37 +68,3 @@ class NotificationService:
                 self.update_notification_record(self.email_id, 'sent')
             except Exception as e:
                 self.update_notification_record(self.email_id, 'failed', error_message=str(e))
-
-    def send_email_notification(self, template, context, email=None):
-        mailchimp = MailchimpTransactional.Client(MAILCHIMP_API_KEY)
-        email_list = [{"email": recipient} for recipient in email] if email else [{"email": user.email} for user in self.recipient_list]
-
-        if email_list:
-            if not self.retry_id:
-                self.create_notification_record([recipient['email'] for recipient in email_list], template_name=template)
-            else:
-                self.email_id.append(self.retry_id)
-
-            try:
-                message = {
-                    "from_email": MAILCHIMP_FROM_EMAIL,
-                    "subject": self.heading,
-                    "to": email_list,
-                    "global_merge_vars": [{"name": "description", "content": self.description}],
-                    "template_name": template,
-                    "html": render_to_string(template, context)
-                }
-                mailchimp.messages.send({"message": message})
-                self.update_notification_record(self.email_id, 'sent')
-            except ApiClientError as error:
-
-                self.update_notification_record(self.email_id, 'failed', error_message=error.text)
-
-    def send_app_notification(self):
-        pass
-
-    def send_sms_notification(self):
-        pass
-
-    def send_push_notification(self):
-        pass

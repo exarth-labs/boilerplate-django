@@ -2,7 +2,6 @@
 {% load static %}
 {% load crispy_forms_tags %}
 {% load core_tags %}
-{% load widget_tweaks %}
 {% load humanize %}
 
 {% block subtitle %}
@@ -43,7 +42,7 @@
                         <div class="row g-2 align-items-center">
                             {% for field in filter_form %}
                                 <div class="col-md">
-                                    {{ field|add_class:"form-control" }}
+                                    {{ field }}
                                 </div>
                             {% endfor %}
                             <div class="col-md-auto">
