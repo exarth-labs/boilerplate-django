@@ -21,7 +21,7 @@ def can_manage_user(actor, target):
 
 
 # Apps whose permissions no page of ours checks, or that only superusers may use.
-HIDDEN_APPS = ('admin', 'auth', 'contenttypes', 'sessions', 'account', 'socialaccount')
+HIDDEN_APPS = ('admin', 'auth', 'contenttypes', 'sessions', 'account', 'socialaccount', 'mfa', 'usersessions')
 
 
 def offered_permissions():

@@ -6,6 +6,18 @@ from django.utils.text import capfirst
 register = template.Library()
 
 
+@register.filter
+def device(user_agent):
+    """'Chrome on macOS' from a browser's long description. A guess: a browser can call itself anything."""
+    browsers = (('Edg', 'Edge'), ('OPR/', 'Opera'), ('Firefox', 'Firefox'), ('FxiOS', 'Firefox'), ('CriOS', 'Chrome'),
+                ('Chrome', 'Chrome'), ('Safari', 'Safari'))
+    systems = (('iPhone', 'iPhone'), ('iPad', 'iPad'), ('Android', 'Android'), ('Windows', 'Windows'),
+               ('Mac OS', 'macOS'), ('CrOS', 'ChromeOS'), ('Linux', 'Linux'))
+    browser = next((name for mark, name in browsers if mark in user_agent), 'Unknown browser')
+    system = next((name for mark, name in systems if mark in user_agent), None)
+    return f'{browser} on {system}' if system else browser
+
+
 @register.simple_tag
 def relative_url(value, field_name, urlencode=None):
     """Return a query string with field_name set to value, keeping the other parameters."""

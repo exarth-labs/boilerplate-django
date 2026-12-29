@@ -1,9 +1,13 @@
+from allauth.account.decorators import secure_admin_login
 from django.apps import apps
 from django.contrib import admin
 from django.urls import include, path
 from django.views.generic import TemplateView
 
 from src.core.media import media
+
+# One login page for everything, so the lockout and the second step cannot be skipped through /admin/.
+admin.site.login = secure_admin_login(admin.site.login)
 
 urlpatterns = []
 

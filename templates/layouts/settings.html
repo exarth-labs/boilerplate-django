@@ -9,6 +9,8 @@
     {% url 'accounts:profile' as profile_url %}
     {% url 'account_email' as email_url %}
     {% url 'account_change_password' as password_url %}
+    {% url 'mfa_index' as mfa_url %}
+    {% url 'usersessions_list' as sessions_url %}
     {% url 'socialaccount_connections' as connections_url %}
     <div class="card">
         <div class="row g-0">
@@ -18,7 +20,9 @@
                         <a class="list-group-item list-group-item-action{% if request.path == profile_url %} active{% endif %}" href="{{ profile_url }}">{% icon 'user' 'me-2' %} Profile</a>
                         <a class="list-group-item list-group-item-action{% if request.path == email_url %} active{% endif %}" href="{{ email_url }}">{% icon 'mail' 'me-2' %} Email</a>
                         <a class="list-group-item list-group-item-action{% if request.path == password_url %} active{% endif %}" href="{{ password_url }}">{% icon 'lock' 'me-2' %} Password</a>
-                        {% if login_providers %}<a class="list-group-item list-group-item-action{% if request.path == connections_url %} active{% endif %}" href="{{ connections_url }}">{% icon 'key' 'me-2' %} Connected accounts</a>{% endif %}
+                        <a class="list-group-item list-group-item-action{% if request.path|startswith:mfa_url %} active{% endif %}" href="{{ mfa_url }}">{% icon 'key' 'me-2' %} Two-factor login</a>
+                        <a class="list-group-item list-group-item-action{% if request.path == sessions_url %} active{% endif %}" href="{{ sessions_url }}">{% icon 'device-desktop' 'me-2' %} Devices</a>
+                        {% if login_providers %}<a class="list-group-item list-group-item-action{% if request.path == connections_url %} active{% endif %}" href="{{ connections_url }}">{% icon 'users' 'me-2' %} Connected accounts</a>{% endif %}
                     </nav>
                 </div>
             </div>

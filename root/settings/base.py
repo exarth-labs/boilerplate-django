@@ -8,6 +8,7 @@ from pathlib import Path
 
 import environ
 from django.contrib.messages import constants as message_constants
+from django.utils.csp import CSP
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
@@ -44,6 +45,8 @@ INSTALLED_APPS = [
     'allauth.account',
     'allauth.socialaccount',
     'allauth.socialaccount.providers.google',
+    'allauth.mfa',
+    'allauth.usersessions',
 
     # OTHER APPS
     'src.apps.whisper.apps.WhisperConfig',
@@ -58,6 +61,7 @@ INSTALLED_APPS = [
 MIDDLEWARE = [
     # DJANGO MIDDLEWARES
     'django.middleware.security.SecurityMiddleware',
+    'django.middleware.csp.ContentSecurityPolicyMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -69,6 +73,8 @@ MIDDLEWARE = [
     'allauth.account.middleware.AccountMiddleware',
 
     # YOUR MIDDLEWARES
+    'src.services.accounts.middleware.SessionActivityMiddleware',
+    'src.services.accounts.middleware.StaffTwoFactorMiddleware',
 ]
 
 AUTHENTICATION_BACKENDS = (
@@ -111,6 +117,24 @@ AUTH_PASSWORD_VALIDATORS = [
         'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator',
     },
 ]
+
+""" SECURITY ----------------------------------------------------------------------------------------- """
+
+# Browsers load only our own files and run no inline code. Add an address here only when a page needs it.
+SECURE_CSP = {
+    'default-src': [CSP.SELF],
+    'img-src': [CSP.SELF, 'data:'],  # Tabler's small icons and the two-factor QR code
+    'object-src': [CSP.NONE],
+    'base-uri': [CSP.NONE],
+    'frame-ancestors': [CSP.NONE],
+    'form-action': [CSP.SELF, 'https://accounts.google.com'],  # Google login starts with a form
+}
+
+# People are logged out after this long without a request, and when the browser closes.
+SESSION_COOKIE_AGE = 60 * env.int('SESSION_IDLE_MINUTES', default=60)
+
+# Staff and superusers must use an authenticator app or a passkey.
+STAFF_2FA_REQUIRED = env.bool('STAFF_2FA_REQUIRED', default=True)
 
 """ UI CONFIGURATIONS --------------------------------------------------------------------------------- """
 
@@ -195,3 +219,12 @@ ACCOUNT_EMAIL_VERIFICATION = 'mandatory'  # nobody logs in with an address they 
 ACCOUNT_CHANGE_EMAIL = True  # one address per person: a new one replaces it once confirmed
 ACCOUNT_REAUTHENTICATION_REQUIRED = True  # ask for the password again before the email can change
 ACCOUNT_EMAIL_NOTIFICATIONS = True  # tell people when their password or email changes
+ACCOUNT_LOGIN_BY_CODE_ENABLED = True  # a code by email instead of the password
+ACCOUNT_SESSION_REMEMBER = False
+# Lockout. Five wrong passwords or codes close one account's login for five minutes. "ip" is for each visitor.
+ACCOUNT_RATE_LIMITS = {'login_failed': '10/m/ip,5/5m/key'}
+MFA_ADAPTER = 'src.services.accounts.adapters.MFAAdapter'
+MFA_SUPPORTED_TYPES = ['totp', 'webauthn', 'recovery_codes']
+MFA_PASSKEY_LOGIN_ENABLED = True
+MFA_TOTP_TOLERANCE = 1  # also accept the code just before or after, for phones with a wrong clock
+USERSESSIONS_TRACK_ACTIVITY = True  # SessionActivityMiddleware does the tracking

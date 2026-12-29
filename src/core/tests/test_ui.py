@@ -33,10 +33,10 @@ class UiTests(TestCase):
     def test_pages_use_only_local_files_and_no_inline_code(self):
         """The strict content security policy of the security step depends on this."""
         pages = {
-            None: ['website:home', 'account_login', 'account_signup', 'account_reset_password'],
+            None: ['website:home', 'account_login', 'account_signup', 'account_reset_password', 'account_request_login_code'],
             self.admin: ['website:home', 'dashboard:dashboard', 'accounts:user_list', 'accounts:user_create',
                          'whisper:emailnotification-list', 'accounts:group_list', 'accounts:group_create', 'account_change_password',
-                         'account_logout', 'accounts:profile',
+                         'account_logout', 'accounts:profile', 'account_email', 'mfa_index', 'usersessions_list',
                          ('accounts:user_detail', self.member.pk), ('accounts:user_delete', self.member.pk),
                          ('accounts:user_update', self.member.pk), ('accounts:user_access', self.member.pk)],
         }

@@ -1,5 +1,7 @@
 from allauth.account.models import EmailAddress
+from allauth.mfa.models import Authenticator
 from allauth.socialaccount.models import SocialAccount, SocialApp, SocialToken
+from allauth.usersessions.models import UserSession
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
 from django.contrib.auth.models import Group
@@ -71,7 +73,7 @@ class SuperuserOnlyMixin:
 
 
 # These apps register their own admin pages first. Put the same pages back, for superusers only.
-for model in (Group, EmailAddress, SocialAccount, SocialApp, SocialToken):
+for model in (Group, EmailAddress, Authenticator, UserSession, SocialAccount, SocialApp, SocialToken):
     page = type(admin.site.get_model_admin(model))
     admin.site.unregister(model)
     admin.site.register(model, type(f'SuperuserOnly{page.__name__}', (SuperuserOnlyMixin, page), {}))

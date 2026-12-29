@@ -1,4 +1,5 @@
 """Any server that people can reach. Missing or weak values stop the start."""
+from cryptography.fernet import Fernet
 from django.core.exceptions import ImproperlyConfigured
 
 from .base import *  # noqa: F403
@@ -9,6 +10,14 @@ DEBUG = False
 SECRET_KEY = env('SECRET_KEY')
 if len(SECRET_KEY) < 50:
     raise ImproperlyConfigured("SECRET_KEY must be a random value of at least 50 characters.")
+
+FIELD_ENCRYPTION_KEYS = env.list('FIELD_ENCRYPTION_KEYS')
+try:
+    valid_keys = [Fernet(key) for key in FIELD_ENCRYPTION_KEYS]
+except ValueError:
+    valid_keys = []
+if not valid_keys:
+    raise ImproperlyConfigured("FIELD_ENCRYPTION_KEYS must hold one or more Fernet keys.")
 
 ALLOWED_HOSTS = env.list('ALLOWED_HOSTS')
 if not ALLOWED_HOSTS or '*' in ALLOWED_HOSTS:
@@ -28,6 +37,9 @@ DATABASES = {
     }
 }
 
+# Shared by all processes, so the login limits count together. `migrate` makes the table.
+CACHES = {'default': {'BACKEND': 'django.core.cache.backends.db.DatabaseCache', 'LOCATION': 'django_cache'}}
+
 MAILERS = {'default': smtp_mailer()}
 
 """ HTTPS -------------------------------------------------------------------------------------------- """
@@ -42,6 +54,8 @@ SECURE_HSTS_SECONDS = env.int('HSTS_SECONDS', default=3600)
 # Only behind a proxy that always sets this header itself. Otherwise a visitor can fake it.
 if env.bool('BEHIND_PROXY', default=False):
     SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+    # The visitor's address, for the login limits. Without it everyone would share the proxy's address.
+    ALLAUTH_TRUSTED_PROXY_COUNT = env.int('PROXY_COUNT', default=1)
 
 """ STATIC FILES ------------------------------------------------------------------------------------- """
 

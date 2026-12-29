@@ -1,5 +1,7 @@
 from allauth.account.models import EmailAddress
+from allauth.mfa.models import Authenticator
 from allauth.socialaccount.models import SocialAccount, SocialApp
+from allauth.usersessions.models import UserSession
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group, Permission
 from django.test import TestCase
@@ -149,7 +151,7 @@ class AdminRecordTests(AccessCase):
     def test_login_records_are_only_for_superusers(self):
         """An email or social record of someone else is a way into their account."""
         EmailAddress.objects.create(user=self.member, email='member@example.com')
-        for model in (Group, EmailAddress, SocialAccount, SocialApp):
+        for model in (Group, EmailAddress, Authenticator, UserSession, SocialAccount, SocialApp):
             url = reverse(f'admin:{model._meta.app_label}_{model._meta.model_name}_changelist')
             add = reverse(f'admin:{model._meta.app_label}_{model._meta.model_name}_add')
             with self.subTest(model=model.__name__):

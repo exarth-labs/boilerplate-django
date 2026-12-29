@@ -14,6 +14,7 @@ from src.services.accounts.models import User
 
 SERVER = {
     'ENVIRONMENT': 'server', 'SECRET_KEY': 'k3y-' * 16, 'ALLOWED_HOSTS': 'example.com',
+    'FIELD_ENCRYPTION_KEYS': 'bmV3LWtleS1mb3ItdGhlLXNldHRpbmdzLXRlc3QtMDE=',
     'DB_NAME': 'x', 'DB_USER': 'x', 'DB_PASS': 'x', 'DB_HOST': 'localhost',
     'EMAIL_HOST': 'smtp.example.com', 'BEHIND_PROXY': 'False',
 }
@@ -39,10 +40,17 @@ class ServerSettingsTests(TestCase):
             " s.SECURE_PROXY_SSL_HEADER, 'django_browser_reload' in s.INSTALLED_APPS)", **SERVER)
         self.assertIn('False True True True None False', result.stdout, result.stderr)
 
+    def test_visitor_address_comes_from_the_proxy_only_behind_one(self):
+        code = ("from django.conf import settings as s\n"
+                "print(getattr(s, 'ALLAUTH_TRUSTED_PROXY_COUNT', 0), s.STAFF_2FA_REQUIRED,"
+                " s.CACHES['default']['BACKEND'].split('.')[-1])")
+        self.assertIn('0 True DatabaseCache', run(code, **SERVER).stdout)
+        self.assertIn('1 True DatabaseCache', run(code, **{**SERVER, 'BEHIND_PROXY': 'True'}).stdout)
+
     def test_bad_values_stop_the_start(self):
         for bad in (
             {'SECRET_KEY': ''}, {'SECRET_KEY': 'short'}, {'ALLOWED_HOSTS': ''}, {'ALLOWED_HOSTS': '*'},
-            {'ENVIRONMENT': 'production'}, {'ENVIRONMENT': ''},
+            {'FIELD_ENCRYPTION_KEYS': ''}, {'FIELD_ENCRYPTION_KEYS': 'short'}, {'ENVIRONMENT': 'production'}, {'ENVIRONMENT': ''},
         ):
             with self.subTest(**bad):
                 result = run('from root import settings', **{**SERVER, **bad})

@@ -9,6 +9,7 @@ A starting point for new Django projects: accounts, groups and permissions, an e
 - Django 6.1 on Python 3.12 or newer
 - Login by confirmed email, sign-up, password reset, email change and Google login code, with django-allauth
 - A profile page for everyone: name, phone, photo, email and password
+- Two-factor login with an app or a passkey, recovery codes, login by emailed code, lockout, automatic logout and a list of your devices
 - User list and forms for staff, groups and permissions for superusers
 - Email sending over SMTP, with a log and retry
 - Pages built with [Tabler](https://tabler.io) (Bootstrap 5): top menu, light and dark theme, phone layout, error pages
@@ -45,7 +46,7 @@ Then open `http://localhost:8000/`. The admin is at `/admin/`.
 | `server` | Any server. HTTPS only, debug pages always off | PostgreSQL | SMTP |
 | `test` | Set by `manage.py test`. Does not read `.env` | SQLite in memory, or `TEST_DATABASE_URL` | Kept in memory |
 
-Copy `docs/configs/.env.example` for your computer and `docs/configs/.env.production` for a server. The comments in them explain each value. A server does not start if `SECRET_KEY` is missing or short.
+Copy `docs/configs/.env.example` for your computer and `docs/configs/.env.production` for a server. The comments in them explain each value. A server does not start if `SECRET_KEY` is missing or short, or without `FIELD_ENCRYPTION_KEYS`.
 
 ### Accounts
 
@@ -56,6 +57,17 @@ Copy `docs/configs/.env.example` for your computer and `docs/configs/.env.produc
 - The group and access pages show the permissions of every new model by themselves. Hide an app in `HIDDEN_APPS` in `src/services/accounts/permissions.py`.
 - Nobody can delete, deactivate or demote themselves, so one superuser always stays.
 - Phone numbers need a country code, for example `+1 202 555 0123`.
+
+### Security
+
+- **Two-factor login:** staff and superusers reach only their account pages until they add an authenticator app or a passkey. Others may add one. `STAFF_2FA_REQUIRED=False` turns the rule off, as `.env.example` does for your computer.
+- **Lost phone:** the person logs in with a recovery code. Without one, a superuser deletes their records under MFA in `/admin/`.
+- **Passkeys** need HTTPS. On your computer open `http://localhost:8000`, not `127.0.0.1`.
+- **Lockout:** five wrong passwords or codes close that account's login for five minutes. `/admin/` uses the same login page.
+- **Automatic logout:** after `SESSION_IDLE_MINUTES` (60) without a click, and when the browser closes.
+- **Content security policy:** browsers load only our own files. Add other addresses to `SECURE_CSP` in `root/settings/base.py`.
+- **Encrypted fields:** use `EncryptedTextField` from `src/core/encryption.py` for values such as ID numbers or tokens. They cannot be searched. Keep a copy of `FIELD_ENCRYPTION_KEYS` outside the server: without it these values and all authenticator apps are lost.
+- **Behind a proxy:** set `BEHIND_PROXY=True` and `PROXY_COUNT`. With a wrong value, the login limits count the wrong address.
 
 ### On a server
 

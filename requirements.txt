@@ -7,7 +7,8 @@ psycopg[binary]==3.3.11
 whitenoise==6.12.0
 
 # Accounts
-django-allauth[socialaccount]==65.23.4
+cryptography==51.0.1
+django-allauth[mfa,socialaccount]==65.23.4
 
 # Forms, filters and UI
 django-crispy-forms==2.7
