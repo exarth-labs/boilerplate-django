@@ -2,7 +2,7 @@
 
 A starting point for new Django projects: accounts, groups and permissions, an email log and reusable list, form and delete views.
 
-> **Version 2 is in progress.** Pages have no design yet. Do not use this branch in a live project.
+> **Version 2 is in progress.** Do not use this branch in a live project.
 
 ## What is inside
 
@@ -10,7 +10,8 @@ A starting point for new Django projects: accounts, groups and permissions, an e
 - Login by email, password reset and Google login code, with django-allauth
 - User list, user forms, groups and permissions for staff
 - Email sending over SMTP, with a log and retry
-- Crispy Forms (Bootstrap 5) and django-filter
+- Pages built with [Tabler](https://tabler.io) (Bootstrap 5): sidebar, light and dark theme, phone layout, error pages
+- Crispy Forms and django-filter
 
 ## Start
 
@@ -53,6 +54,17 @@ Public sign-up is off. Set `SIGNUP_ENABLED=True` to open it.
 - Set `BEHIND_PROXY=True` only if your proxy always sets `X-Forwarded-Proto` itself. Without it, a site behind an HTTPS proxy redirects forever.
 - Do not let nginx or a CDN serve the `media/` folder directly. `src/core/media.py` checks who may open each file.
 
+## Pages
+
+Every page extends one layout from `templates/layouts/`: `app.html` (sidebar, for logged-in people), `public.html`, `center.html` (login) or `error.html`.
+
+- **Menu:** add your pages in `templates/include/globals/navigation.html`, each behind the permission its view checks.
+- **List, form and delete pages:** extend `base_list.html`, `base_form.html` or `base_delete.html` from `templates/include/base/`. In a list, give every `<td>` a `data-label`: on a phone each row becomes a block.
+- **Delete in a dialog:** add `data-dialog` to the link that opens the delete page.
+- **Icons:** `{% load core_tags %}{% icon 'users' %}`. `static/img/icons.svg` holds them and says how to add one.
+- **Name, logo and favicon:** the Application record in `/admin/`.
+- Keep scripts and styles in `static/`. Inline ones fail the tests, because the coming content security policy blocks them. Nothing is loaded from a CDN.
+
 ## Migrations
 
 Migrations are part of the code. After a model change, run `python manage.py makemigrations` and commit the new file.
@@ -67,7 +79,8 @@ Migrations are part of the code. After a model change, run `python manage.py mak
 | `src/services/dashboard/` | Staff home page |
 | `src/apps/whisper/` | Email sending and log |
 | `src/website/` | Public home page |
-| `templates/` | Shared templates and error pages |
+| `templates/` | Layouts, shared parts, login and error pages |
+| `static/` | Tabler, icons, and our own CSS and JavaScript |
 | `docs/` | Scripts and `.env` templates |
 
 ## Tests
