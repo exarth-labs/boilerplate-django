@@ -153,10 +153,9 @@
                                             <!-- Retry Button -->
                                             {% if request.user.is_superuser or perms.whisper.change_emailnotification %}
                                                 {% if object.status == 'failed' or object.status == 'retry' %}
-                                                    <a href="{% url 'whisper:emailnotification-retry' object.pk %}"
-                                                       class="btn btn-sm btn-soft-warning" title="Retry">
+                                                    <form method="post" action="{% url 'whisper:emailnotification-retry' object.pk %}">{% csrf_token %}<button type="submit" class="btn btn-sm btn-soft-warning" title="Retry">
                                                         <i class="bx bx-refresh"></i>
-                                                    </a>
+                                                    </button></form>
                                                 {% endif %}
                                             {% endif %}
                                         </div>
@@ -278,9 +277,9 @@
                     <div class="modal-footer">
                         {% if request.user.is_superuser or perms.whisper.change_emailnotification %}
                             {% if object.status == 'failed' or object.status == 'retry' %}
-                                <a href="{% url 'whisper:emailnotification-retry' object.pk %}" class="btn btn-warning">
+                                <form method="post" action="{% url 'whisper:emailnotification-retry' object.pk %}">{% csrf_token %}<button type="submit" class="btn btn-warning">
                                     <i class="bx bx-refresh me-1"></i> Retry
-                                </a>
+                                </button></form>
                             {% endif %}
                         {% endif %}
                         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>

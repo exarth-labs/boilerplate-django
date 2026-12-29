@@ -105,6 +105,9 @@ class UserUpdateFullView(LoginRequiredMixin, CustomPermissionMixin, UpdateView):
     permission_action = 'change'
 
     def dispatch(self, request, *args, **kwargs):
+        if not request.user.is_authenticated:
+            return self.handle_no_permission()
+
         user = get_object_or_404(User, pk=self.kwargs['pk'])
         if request.user.is_staff or request.user == user:
             return super().dispatch(request, *args, **kwargs)

@@ -43,7 +43,7 @@ class User(AbstractUser):
         super().delete(*args, **kwargs)
 
     def get_display_fields(self):
-        return ['id', 'first_name', 'last_name', 'email', 'platform', 'user_type', 'is_active', 'is_staff']
+        return ['id', 'first_name', 'last_name', 'email', 'user_type', 'is_active', 'is_staff']
 
     def get_action_urls(self, user):
         return get_action_urls(self, user, True)

@@ -1,0 +1,61 @@
+from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Group
+from django.test import TestCase
+from django.urls import reverse
+
+User = get_user_model()
+
+
+class PageTests(TestCase):
+    """Every page opens for a superuser and stays closed for everyone else."""
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.admin = User.objects.create_superuser(username='admin', email='admin@example.com', password='x')
+        cls.staff = User.objects.create_user(username='staff', email='staff@example.com', is_staff=True)
+        cls.member = User.objects.create_user(username='member', email='member@example.com')
+        cls.group = Group.objects.create(name='Editors')
+
+    def private_urls(self):
+        return [
+            reverse('dashboard:dashboard'),
+            reverse('accounts:user_list'),
+            reverse('accounts:user_create'),
+            reverse('accounts:user_detail', args=[self.member.pk]),
+            reverse('accounts:user_delete', args=[self.member.pk]),
+            reverse('accounts:user_update_full', args=[self.member.pk]),
+            reverse('accounts:user-password-reset-view', args=[self.member.pk]),
+            reverse('accounts:user-password-change-view'),
+            reverse('accounts:permission_add'),
+            reverse('accounts:permission_update', args=[self.group.pk]),
+            reverse('accounts:permission_delete', args=[self.group.pk, self.member.pk]),
+            reverse('whisper:emailnotification-list'),
+        ]
+
+    def test_superuser_can_open_every_page(self):
+        self.client.force_login(self.admin, backend='django.contrib.auth.backends.ModelBackend')
+        for url in self.private_urls():
+            with self.subTest(url=url):
+                self.assertEqual(self.client.get(url).status_code, 200)
+
+    def test_anonymous_is_sent_to_login(self):
+        for url in self.private_urls():
+            with self.subTest(url=url):
+                self.assertEqual(self.client.get(url).status_code, 302)
+
+    def test_staff_without_permission_is_refused(self):
+        self.client.force_login(self.staff, backend='django.contrib.auth.backends.ModelBackend')
+        for url in self.private_urls():
+            if url == reverse('dashboard:dashboard'):
+                continue
+            with self.subTest(url=url):
+                self.assertIn(self.client.get(url).status_code, (403, 404))
+
+    def test_public_pages_open_without_login(self):
+        for name in ('account_login', 'account_signup', 'account_reset_password'):
+            with self.subTest(name=name):
+                self.assertEqual(self.client.get(reverse(name)).status_code, 200)
+        self.assertEqual(self.client.get('/robots.txt').status_code, 200)
+
+    def test_unknown_page_is_404(self):
+        self.assertEqual(self.client.get('/no-such-page/').status_code, 404)
