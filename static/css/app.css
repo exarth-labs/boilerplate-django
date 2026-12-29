@@ -1,0 +1,54 @@
+/* Only what Tabler does not have. */
+
+.icon {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* Dialog opened by a[data-dialog], see static/js/app.js */
+.app-dialog {
+    width: min(28rem, calc(100% - 2rem));
+    padding: 0;
+    border: 0;
+    border-radius: var(--tblr-border-radius-lg);
+    background: transparent;
+    color: inherit;
+}
+
+.app-dialog:modal {
+    overscroll-behavior: contain;
+}
+
+.app-dialog::backdrop {
+    overflow: hidden;
+    overscroll-behavior: contain;
+    background: rgb(0 0 0 / 50%);
+}
+
+/* The show-password button wraps the input, so the error is no longer its sibling. */
+.input-group:has(.is-invalid) ~ .invalid-feedback {
+    display: block;
+}
+
+.brand-logo {
+    width: auto;
+    height: 2rem;
+}
+
+/* Long names and addresses wrap instead of widening the page. */
+.page-title,
+.datagrid-content,
+.table-mobile-md td {
+    overflow-wrap: anywhere;
+}
+
+.permission-list {
+    columns: 20rem;
+}
+
+.permission-list > * {
+    break-inside: avoid;
+}
