@@ -6,6 +6,8 @@ from django.forms import ModelForm
 from crispy_forms.helper import FormHelper
 from crispy_forms.layout import Layout, Row, Column
 
+from .emails import drop_old_addresses
+
 
 class PowerFieldsMixin:
     """Only a superuser can make someone staff or superuser."""
@@ -114,6 +116,12 @@ class UserUpdateForm(PowerFieldsMixin, ModelForm):
             ),
             self.status_row(),
         )
+
+    def save(self, commit=True):
+        user = super().save(commit)
+        if commit and 'email' in self.changed_data:
+            drop_old_addresses(user)
+        return user
 
 
 class UserUpdateLimitedForm(ModelForm):

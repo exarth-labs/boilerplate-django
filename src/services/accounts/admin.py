@@ -2,6 +2,7 @@ from django.contrib import admin
 from django.contrib.auth.admin import GroupAdmin, UserAdmin
 from django.contrib.auth.models import Group
 
+from .emails import drop_old_addresses
 from .models import User
 from .permissions import can_manage_user
 
@@ -26,6 +27,11 @@ class UserCustomAdmin(UserAdmin):
     )
     list_display = ('username', 'email', 'user_type', 'date_joined', 'is_superuser', 'is_staff', 'is_active')
     list_filter = ('user_type', 'is_active', 'is_superuser', 'is_staff')
+
+    def save_model(self, request, obj, form, change):
+        super().save_model(request, obj, form, change)
+        if change and 'email' in form.changed_data:
+            drop_old_addresses(obj)
 
     def get_readonly_fields(self, request, obj=None):
         if request.user.is_superuser:
