@@ -1,8 +1,9 @@
 from django.db import models
 from django.contrib.auth.models import AbstractUser
 from django_resized import ResizedImageField
+from phonenumber_field.modelfields import PhoneNumberField
 
-from src.core.models import phone_number_null_or_validator
+from .managers import UserManager
 
 
 class UserType(models.TextChoices):
@@ -14,14 +15,13 @@ class User(AbstractUser):
     email = models.EmailField(unique=True, max_length=200)
     profile_image = ResizedImageField(
         upload_to='accounts/images/profiles/', null=True, blank=True, size=[250, 250], quality=75, force_format='PNG',
-        help_text='size of logo must be 250*250 and format must be png image file', crop=['middle', 'center']
+        help_text='JPEG, PNG or WebP, up to 5 MB. It is cut to a square.', crop=['middle', 'center']
     )
-    phone_number = models.CharField(
-        max_length=14, blank=True, null=True,
-        validators=[phone_number_null_or_validator]
-    )
+    phone_number = PhoneNumberField(blank=True, help_text='With the country code, for example +1 202 555 0123')
     user_type = models.CharField(max_length=50, choices=UserType.choices, default=UserType.client)
     description = models.TextField(null=True, blank=True)
+
+    objects = UserManager()
 
     REQUIRED_FIELDS = ["username"]
     USERNAME_FIELD = "email"
@@ -39,7 +39,12 @@ class User(AbstractUser):
             self.profile_image.delete(save=False)
         super().delete(*args, **kwargs)
 
+    def clean(self):
+        super().clean()
+        self.email = self.email.lower()  # before the uniqueness check, so A@x.com and a@x.com are one account
+
     def save(self, *args, **kwargs):
+        self.email = self.email.lower()
         if (self.is_staff or self.is_superuser) and self.user_type == UserType.client:
             self.user_type = UserType.administration
 

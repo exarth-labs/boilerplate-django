@@ -1,5 +1,5 @@
 {% load allauth %}
-{{ attrs.errors }}
+{% if attrs.errors %}<div class="text-danger">{{ attrs.errors }}</div>{% endif %}
 {% if attrs.type == 'checkbox' or attrs.type == 'radio' %}
     <label class="form-check">
         <input class="form-check-input" type="{{ attrs.type }}"

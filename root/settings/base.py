@@ -188,8 +188,10 @@ DJANGORESIZED_DEFAULT_NORMALIZE_ROTATION = True
 
 """ ALL-AUTH SETUP --------------------------------------------------------------------------------  """
 ACCOUNT_SIGNUP_ENABLED = env.bool('SIGNUP_ENABLED', default=False)
-SOCIALACCOUNT_EMAIL_VERIFICATION = 'none'
 ACCOUNT_LOGIN_METHODS = {"email"}
 ACCOUNT_SIGNUP_FIELDS = ['email*', 'password1*', 'password2*']
 ACCOUNT_UNIQUE_EMAIL = True
-ACCOUNT_EMAIL_VERIFICATION = 'none'
+ACCOUNT_EMAIL_VERIFICATION = 'mandatory'  # nobody logs in with an address they have not confirmed
+ACCOUNT_CHANGE_EMAIL = True  # one address per person: a new one replaces it once confirmed
+ACCOUNT_REAUTHENTICATION_REQUIRED = True  # ask for the password again before the email can change
+ACCOUNT_EMAIL_NOTIFICATIONS = True  # tell people when their password or email changes

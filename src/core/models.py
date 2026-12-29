@@ -1,16 +1,6 @@
-import re
-
 from django.core.exceptions import ValidationError
 from django.db import models
 from phonenumber_field.modelfields import PhoneNumberField
-
-
-def phone_number_null_or_validator(value):
-    if value is None or value == '':
-        return
-    pattern = r'^\(\d{3}\) \d{3}-\d{4}$'
-    if not re.match(pattern, value):
-        raise ValidationError('Phone number must be in the format (xxx) xxx-xxxx')
 
 
 class Application(models.Model):

@@ -4,7 +4,6 @@ import django.contrib.auth.models
 import django.contrib.auth.validators
 import django.utils.timezone
 import django_resized.forms
-import src.core.models
 from django.db import migrations, models
 
 
@@ -32,7 +31,7 @@ class Migration(migrations.Migration):
                 ('date_joined', models.DateTimeField(default=django.utils.timezone.now, verbose_name='date joined')),
                 ('email', models.EmailField(max_length=200, unique=True)),
                 ('profile_image', django_resized.forms.ResizedImageField(blank=True, crop=['middle', 'center'], force_format='PNG', help_text='size of logo must be 250*250 and format must be png image file', keep_meta=False, null=True, quality=75, scale=None, size=[250, 250], upload_to='accounts/images/profiles/')),
-                ('phone_number', models.CharField(blank=True, max_length=14, null=True, validators=[src.core.models.phone_number_null_or_validator])),
+                ('phone_number', models.CharField(blank=True, max_length=14, null=True)),
                 ('user_type', models.CharField(choices=[('administration', 'Administration'), ('client', 'Client')], default='client', max_length=50)),
                 ('description', models.TextField(blank=True, null=True)),
                 ('groups', models.ManyToManyField(blank=True, help_text='The groups this user belongs to. A user will get all permissions granted to each of their groups.', related_name='user_set', related_query_name='user', to='auth.group', verbose_name='groups')),
