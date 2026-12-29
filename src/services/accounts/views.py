@@ -10,7 +10,7 @@ from django.contrib.auth import get_user_model
 
 from .filters import UserFilter
 from .forms import UserCreateForm, UserUpdateForm, UserUpdateLimitedForm, GroupForm
-from .mixins import StaffMixin, SuperUserMixin
+from .mixins import ManagedUserMixin, StaffMixin, SuperUserMixin
 from .models import User
 from src.core.mixins import CustomPermissionMixin
 
@@ -74,23 +74,29 @@ class UserCreateView(StaffMixin, CustomPermissionMixin, CreateView):
     permission_prefix = 'accounts'
     permission_action = 'add'
 
+    def get_form_kwargs(self):
+        return {**super().get_form_kwargs(), 'actor': self.request.user}
+
     def get_success_url(self):
         messages.success(self.request, "User created successfully.")
         return reverse_lazy('accounts:user_detail', kwargs={'pk': self.object.pk})
 
 
-class UserUpdateView(StaffMixin, CustomPermissionMixin, UpdateView):
+class UserUpdateView(StaffMixin, CustomPermissionMixin, ManagedUserMixin, UpdateView):
     model = User
     form_class = UserUpdateForm
     permission_prefix = 'accounts'
     permission_action = 'change'
+
+    def get_form_kwargs(self):
+        return {**super().get_form_kwargs(), 'actor': self.request.user}
 
     def get_success_url(self):
         messages.success(self.request, "User updated successfully.")
         return self.request.META.get('HTTP_REFERER', '/')
 
 
-class UserUpdateFullView(LoginRequiredMixin, CustomPermissionMixin, UpdateView):
+class UserUpdateFullView(LoginRequiredMixin, CustomPermissionMixin, ManagedUserMixin, UpdateView):
     model = User
     permission_prefix = 'accounts'
     permission_action = 'change'
@@ -110,30 +116,36 @@ class UserUpdateFullView(LoginRequiredMixin, CustomPermissionMixin, UpdateView):
             return UserUpdateForm
         return UserUpdateLimitedForm
 
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        if self.request.user.is_staff:
+            kwargs['actor'] = self.request.user
+        return kwargs
+
     def get_success_url(self):
         messages.success(self.request, "Profile updated successfully.")
         return self.request.META.get('HTTP_REFERER', '/')
 
 
-class UserDeleteView(StaffMixin, CustomPermissionMixin, DeleteView):
+class UserDeleteView(StaffMixin, CustomPermissionMixin, ManagedUserMixin, DeleteView):
     model = User
     permission_prefix = 'accounts'
     permission_action = 'delete'
     success_url = reverse_lazy('accounts:user_list')
 
 
-class UserPasswordResetView(StaffMixin, CustomPermissionMixin, View):
+class UserPasswordResetView(StaffMixin, CustomPermissionMixin, ManagedUserMixin, View):
     model = User
     permission_prefix = 'accounts'
     permission_action = 'change'
 
     def get(self, request, pk):
-        user = get_object_or_404(User, pk=pk)
+        user = self.get_object()
         form = AdminPasswordChangeForm(user=user)
         return render(request, 'accounts/admin_password_reset.html', {'form': form, 'object': user})
 
     def post(self, request, pk):
-        user = get_object_or_404(User, pk=pk)
+        user = self.get_object()
         form = AdminPasswordChangeForm(data=request.POST, user=user)
         if form.is_valid():
             form.save(commit=True)

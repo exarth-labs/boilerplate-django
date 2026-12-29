@@ -7,7 +7,22 @@ from crispy_forms.helper import FormHelper
 from crispy_forms.layout import Layout, Row, Column
 
 
-class UserCreateForm(UserCreationForm):
+class PowerFieldsMixin:
+    """Only a superuser can make someone staff or superuser."""
+    power_fields = ('is_staff', 'is_superuser')
+
+    def __init__(self, *args, actor, **kwargs):
+        super().__init__(*args, **kwargs)
+        if not actor.is_superuser:
+            for name in self.power_fields:
+                del self.fields[name]
+
+    def status_row(self):
+        names = [name for name in ('user_type', *self.power_fields, 'is_active') if name in self.fields]
+        return Row(*[Column(name, css_class='form-group col-md-3 mb-0') for name in names])
+
+
+class UserCreateForm(PowerFieldsMixin, UserCreationForm):
 
     class Meta:
         model = get_user_model()  # Replace with your custom User model if needed
@@ -51,12 +66,7 @@ class UserCreateForm(UserCreationForm):
                 Column('password1', css_class='form-group col-md-6 mb-0'),
                 Column('password2', css_class='form-group col-md-6 mb-0'),
             ),
-            Row(
-                Column('user_type', css_class='form-group col-md-3 mb-0'),
-                Column('is_staff', css_class='form-group col-md-3 mb-0'),
-                Column('is_superuser', css_class='form-group col-md-3 mb-0'),
-                Column('is_active', css_class='form-group col-md-3 mb-0'),
-            ),
+            self.status_row(),
         )
 
     def save(self, commit=True):
@@ -66,7 +76,7 @@ class UserCreateForm(UserCreationForm):
         return user
 
 
-class UserUpdateForm(ModelForm):
+class UserUpdateForm(PowerFieldsMixin, ModelForm):
 
     class Meta:
         model = get_user_model()  # Replace with your custom User model if needed
@@ -102,12 +112,7 @@ class UserUpdateForm(ModelForm):
                 Column('email', css_class='form-group col-md-4 mb-0'),
                 Column('phone_number', css_class='form-group col-md-4 mb-0'),
             ),
-            Row(
-                Column('user_type', css_class='form-group col-md-4 mb-0'),
-                Column('is_staff', css_class='form-group col-md-4 mb-0'),
-                Column('is_superuser', css_class='form-group col-md-4 mb-0'),
-                Column('is_active', css_class='form-group col-md-4 mb-0'),
-            ),
+            self.status_row(),
         )
 
 
