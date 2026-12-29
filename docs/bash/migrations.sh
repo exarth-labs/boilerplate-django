@@ -2,7 +2,7 @@
 # =============================================================================
 # DJANGO BOILERPLATE - Migrations Script
 # =============================================================================
-# Description: Run migrations for all apps
+# Description: Apply the migrations in the repo to the database
 # Usage: ./docs/bash/migrations.sh (from any directory)
 # =============================================================================
 
@@ -29,11 +29,6 @@ echo "   RUNNING MIGRATIONS"
 echo "=========================================="
 echo ""
 
-# Make migrations for all apps
-echo "🔧 Making migrations..."
-python manage.py makemigrations
-
-echo ""
 echo "🔧 Applying all migrations..."
 python manage.py migrate
 

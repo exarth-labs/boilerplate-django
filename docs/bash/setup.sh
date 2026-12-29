@@ -23,6 +23,10 @@ echo ""
 
 # Step 1: Create virtual environment
 echo "🔧 Step 1: Creating virtual environment..."
+if ! python3 -c "import sys; sys.exit(sys.version_info < (3, 12))"; then
+    echo "❌ Error: Python 3.12 or newer is needed."
+    exit 1
+fi
 if [ ! -d "venv" ]; then
     python3 -m venv venv
     echo "   ✅ Virtual environment created"
@@ -50,24 +54,19 @@ else
     echo "   ⏭️  .env file already exists"
 fi
 
-# Step 5: Make migrations
-echo "🔧 Step 5: Making migrations..."
-python manage.py makemigrations
-echo "   ✅ Migrations created"
-
-# Step 6: Apply migrations
-echo "🔧 Step 6: Applying migrations..."
+# Step 5: Apply migrations
+echo "🔧 Step 5: Applying migrations..."
 python manage.py migrate
 echo "   ✅ Migrations applied"
 
-# Step 7: Collect static files
-echo "🔧 Step 7: Collecting static files..."
+# Step 6: Collect static files
+echo "🔧 Step 6: Collecting static files..."
 python manage.py collectstatic --noinput
 echo "   ✅ Static files collected"
 
-# Step 8: Create superuser (optional)
+# Step 7: Create superuser (optional)
 echo ""
-read -p "🔧 Step 8: Do you want to create a superuser? (y/N): " create_superuser
+read -p "🔧 Step 7: Do you want to create a superuser? (y/N): " create_superuser
 
 if [[ "$create_superuser" == "y" || "$create_superuser" == "Y" ]]; then
     python manage.py createsuperuser
