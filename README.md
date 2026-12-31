@@ -191,7 +191,7 @@ After `/add-module`, give the new permissions to a group on the Groups page. Unt
 python manage.py test
 ```
 
-GitHub runs them for every pull request, on SQLite and PostgreSQL, and looks for known security problems in the packages (`.github/workflows/tests.yml`).
+GitHub runs them when a pull request is merged into `main`, on SQLite and PostgreSQL, and looks for known security problems in the packages (`.github/workflows/tests.yml`). It does not run them before that, so run them yourself before you merge.
 
 To run them on PostgreSQL yourself, set `TEST_DATABASE_URL=postgres://user:password@localhost:5432/name` first.
 
