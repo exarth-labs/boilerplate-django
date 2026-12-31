@@ -57,7 +57,9 @@ class PageTests(TestCase):
         for name in ('website:home', 'account_login', 'account_signup', 'account_reset_password'):
             with self.subTest(name=name):
                 self.assertEqual(self.client.get(reverse(name)).status_code, 200)
-        self.assertEqual(self.client.get('/robots.txt').status_code, 200)
+
+    def test_search_engines_may_list_the_site_but_not_the_account_pages(self):
+        self.assertContains(self.client.get('/robots.txt'), 'Disallow: /accounts/')
 
     def test_unknown_page_is_404(self):
         response = self.client.get('/no-such-page/')
