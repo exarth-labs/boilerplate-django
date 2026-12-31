@@ -40,6 +40,8 @@ python manage.py runserver
 
 Then open `http://localhost:8000/`. The admin is at `/admin/`.
 
+To see the pages with something in them, run `python manage.py fake_data`. It adds fake people, groups, notes, emails and log lines, and `python manage.py fake_data --delete` removes only those. It refuses to run on a server.
+
 `docs/bash/setup.sh` runs the same steps. There is no default user or password: `createsuperuser` asks you for them.
 
 ## Settings
