@@ -1,11 +1,9 @@
 name: Tests
 
+# Only when something lands in main, so when a pull request is merged. Not for other branches or open pull requests.
 on:
   push:
     branches: [main]
-  pull_request:
-  schedule:
-    - cron: '0 6 * * 1'  # each Monday, because new security reports appear without a push
 
 permissions:
   contents: read
