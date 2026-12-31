@@ -95,6 +95,20 @@ Every page extends one layout from `templates/layouts/`: `app.html` (top menu, f
 
 Migrations are part of the code. After a model change, run `python manage.py makemigrations` and commit the new file.
 
+## Work with Claude Code
+
+Open this folder in [Claude Code](https://code.claude.com/docs) and it reads these files by itself. They are also a short guide for people.
+
+| File | Holds |
+|---|---|
+| `CLAUDE.md` | What the project is, its commands and folders, and the rules for every change |
+| `.claude/rules/` | Rules for security, speed, pages and tests. Each is read when a matching file is opened |
+| `.claude/skills/add-module/` | `/add-module notes` adds an app with list, form and delete pages, permissions and tests |
+| `.claude/skills/new-project/` | `/new-project "My site"` turns a copy of this repository into a new project |
+| `.claude/settings.json` | Claude's file tools may not open `.env`, the local database or uploads, and it asks before `git push` |
+
+Your own notes go in `CLAUDE.local.md`, which git ignores.
+
 ## Folders
 
 | Path | Holds |
