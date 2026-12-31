@@ -25,6 +25,11 @@ paths:
 - Never put passwords, codes, tokens or encrypted values in logs, error messages, emails or `record()`.
 - Record changes to access, money and settings with `record()`. `update()` and `bulk_create()` send no signals, so call it yourself after them.
 
+**API**
+- Every address keeps the default key, permission and limit from `src/apps/api/base.py`. An open address is a decision to ask about.
+- A serializer names its fields. Set the owner in `perform_create`, never from the request.
+- A view without a `queryset` must set its own `permission_classes`.
+
 **Login**
 - Do not add a second login page or skip allauth: lockout and two-factor login live there.
 - When code changes `user.email`, call `drop_old_addresses` from `src/services/accounts/emails.py`. Without it the old address can still reset the password.

@@ -30,11 +30,13 @@ git init -b main
 |---|---|
 | Name and purpose | First lines of `README.md` and `CLAUDE.md`. Remove "This repository is public" if it is not, but keep the rule about secrets |
 | Name in `/admin/` | `site_title`, `site_header`, `site_brand` and `copyright` in `JAZZMIN_SETTINGS` in `root/settings/base.py` |
-| Default name of the site | `name` and `short_name` in `src/core/models.py`, then `python manage.py makemigrations core` |
+| Name on the site and in emails | The Site settings page, after the start. For a new default: `name` and `short_name` in `src/core/models.py`, then `python manage.py makemigrations core` |
 | Logo and favicon | `logo-light-theme.png`, `logo-dark-theme.png` and `favicon.png` in `static/img/`, with the same file names |
 | Home page | `src/website/templates/website/index.html`. Use only text the person gave |
 | Titles in the scripts | First lines of the files in `docs/bash/` |
 | License | The new project's own. Keep the boilerplate's MIT text beside it, for example as `LICENSE-boilerplate`: the license asks for that |
+
+Remove the example module `notes` when the first real module is in, see "The example module" in `README.md`.
 
 Keep what the project does not use yet, such as sign-up and Google login: they are off by a setting. Ask before removing an app.
 
