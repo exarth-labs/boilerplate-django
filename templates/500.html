@@ -1,6 +1,6 @@
-{% load static %}{% get_static_prefix as static_prefix %}<!DOCTYPE html>
+{% load static core_tags %}{% get_static_prefix as static_prefix %}<!DOCTYPE html>
 {# Stands alone: it must work when the database, the layout or the hashed static files do not. #}
-<html lang="en" data-bs-theme-base="gray" data-bs-theme-primary="lime" data-bs-theme-radius="2">
+<html lang="en" data-bs-theme-base="gray" data-bs-theme-primary="{% brand_color %}" data-bs-theme-radius="2">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">

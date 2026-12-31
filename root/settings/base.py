@@ -145,6 +145,14 @@ STAFF_2FA_REQUIRED = env.bool('STAFF_2FA_REQUIRED', default=True)
 
 """ UI CONFIGURATIONS --------------------------------------------------------------------------------- """
 
+# The main colour of the pages, /admin/ and emails: a name from the list below. Change it only here.
+BRAND_COLOR = 'lime'
+# Tabler's colours. Yellow is left out, because links and white text are hard to read in it.
+BRAND_COLORS = {
+    'blue': '#066fd1', 'azure': '#1877bd', 'indigo': '#4263eb', 'purple': '#ae3ec9', 'pink': '#d3306a', 'red': '#d33637',
+    'orange': '#c14e00', 'lime': '#4d7f00', 'green': '#008424', 'teal': '#00825d', 'cyan': '#017d90',
+}
+
 CRISPY_ALLOWED_TEMPLATE_PACKS = "bootstrap5"
 CRISPY_TEMPLATE_PACK = "bootstrap5"
 
@@ -255,6 +263,8 @@ MFA_SUPPORTED_TYPES = ['totp', 'webauthn', 'recovery_codes']
 MFA_PASSKEY_LOGIN_ENABLED = True
 MFA_TOTP_TOLERANCE = 1  # also accept the code just before or after, for phones with a wrong clock
 USERSESSIONS_TRACK_ACTIVITY = True  # SessionActivityMiddleware does the tracking
+
+JAZZMIN_UI_TWEAKS = {'primary': BRAND_COLORS[BRAND_COLOR]}
 
 # The look of /admin/. All options: https://github.com/farridav/django-jazzmin
 JAZZMIN_SETTINGS = {

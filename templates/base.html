@@ -1,6 +1,6 @@
 {% load static core_tags %}<!DOCTYPE html>
-{# The look: base colour, main colour and corner size. Tabler lists the values under "Customize" in its preview. 500.html repeats them. #}
-<html lang="en" data-bs-theme-base="gray" data-bs-theme-primary="lime" data-bs-theme-radius="2"{% block html_attrs %}{% endblock %}>
+{# The look: base colour, main colour (BRAND_COLOR in the settings) and corner size. Tabler lists the values under "Customize" in its preview. 500.html repeats them. #}
+<html lang="en" data-bs-theme-base="gray" data-bs-theme-primary="{% brand_color %}" data-bs-theme-radius="2"{% block html_attrs %}{% endblock %}>
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">

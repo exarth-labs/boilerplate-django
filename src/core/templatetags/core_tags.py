@@ -1,4 +1,5 @@
 from django import template
+from django.conf import settings
 from django.templatetags.static import static
 from django.utils.html import format_html
 from django.utils.text import capfirst
@@ -48,6 +49,12 @@ def model_verbose_name(obj):
 @register.simple_tag
 def model_verbose_name_plural(obj):
     return capfirst(obj._meta.verbose_name_plural)
+
+
+@register.simple_tag
+def brand_color(kind='name'):
+    """BRAND_COLOR from the settings: its Tabler name, or its 'hex' value for emails, which have no Tabler."""
+    return settings.BRAND_COLORS[settings.BRAND_COLOR] if kind == 'hex' else settings.BRAND_COLOR
 
 
 @register.simple_tag

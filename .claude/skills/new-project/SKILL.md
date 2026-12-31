@@ -22,6 +22,7 @@ git init -b main
 - Is the repository public or private, and which license?
 - Can visitors sign up by themselves? (Off by default.)
 - Is Google login needed? (Off until keys are added.)
+- What is the main colour? One of the names in `BRAND_COLORS` in `root/settings/base.py`.
 - Is there a logo and a favicon? Otherwise the Exarth logo stays, which is wrong for a client's site.
 
 ## 2. Change
@@ -31,6 +32,7 @@ git init -b main
 | Name and purpose | First lines of `README.md` and `CLAUDE.md`. Remove "This repository is public" if it is not, but keep the rule about secrets |
 | Name in `/admin/` | `site_title`, `site_header`, `site_brand` and `copyright` in `JAZZMIN_SETTINGS` in `root/settings/base.py` |
 | Name on the site and in emails | The Site settings page, after the start. For a new default: `name` and `short_name` in `src/core/models.py`, then `python manage.py makemigrations core` |
+| Main colour | `BRAND_COLOR` in `root/settings/base.py`. The pages, `/admin/` and emails all follow it |
 | Logo and favicon | `logo-light-theme.png`, `logo-dark-theme.png` and `favicon.png` in `static/img/`, with the same file names |
 | Home page | `src/website/templates/website/index.html`. Use only text the person gave |
 | Titles in the scripts | First lines of the files in `docs/bash/` |

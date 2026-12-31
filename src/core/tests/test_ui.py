@@ -9,7 +9,9 @@ from django.contrib.messages import constants
 from django.core.management import call_command
 from django.test import Client, RequestFactory, TestCase, override_settings
 from django.urls import reverse
+from django.views.defaults import server_error
 
+from src.apps.whisper.main import send_email
 from src.apps.whisper.models import EmailNotification
 from src.core.bll import get_or_create_application
 
@@ -73,6 +75,22 @@ class UiTests(TestCase):
         self.assertContains(response, 'images/own.png')
         self.assertContains(response, 'images/own.ico')
         self.assertNotContains(response, 'img/logo-light-theme.png')
+
+    def test_pages_admin_and_emails_share_one_colour(self):
+        self.open_as(self.admin)
+        self.assertContains(self.client.get(reverse('admin:index')), settings.BRAND_COLORS[settings.BRAND_COLOR])
+        with override_settings(BRAND_COLOR='red'):
+            for response in (self.client.get('/'), server_error(RequestFactory().get('/'))):
+                self.assertIn('data-bs-theme-primary="red"', response.content.decode())
+            html = send_email('Hello', 'Text', ['a@example.com'], link='/')[0].html
+        self.assertEqual(html.count(settings.BRAND_COLORS['red']), 2)  # the button and the link to the site
+
+    def test_brand_colours_are_the_ones_tabler_uses(self):
+        css = (STATIC / 'vendor/tabler/tabler-themes.min.css').read_text(encoding='utf-8')
+        for name, value in settings.BRAND_COLORS.items():
+            with self.subTest(name=name):
+                rgb = ', '.join(str(int(value[start:start + 2], 16)) for start in (1, 3, 5))
+                self.assertIn(f'[data-theme-primary={name}]{{--tblr-primary-rgb:{rgb}}}', css)
 
     def test_every_icon_exists(self):
         names = set(re.findall(r'<symbol id="([^"]+)"', (STATIC / 'img/icons.svg').read_text()))
@@ -148,7 +166,6 @@ class UiTests(TestCase):
         self.assertContains(response, 'Too many attempts', status_code=429)
 
     def test_error_page_does_not_need_the_database(self):
-        from django.views.defaults import server_error
         with self.assertNumQueries(0):
             response = server_error(RequestFactory().get('/'))
         self.assertContains(response, 'Something went wrong', status_code=500)

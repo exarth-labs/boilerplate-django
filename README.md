@@ -125,8 +125,9 @@ Every page extends one layout from `templates/layouts/`: `app.html` (top menu, f
 - **Delete in a dialog:** add `data-dialog` to the link that opens the delete page.
 - **Icons:** `{% load core_tags %}{% icon 'users' %}`. `static/img/icons.svg` holds them and says how to add one.
 - **Name, logo and favicon:** the Site settings page, for superusers. Until a logo is uploaded, the Exarth logo from `static/img/` is used.
-- **Colours and corners:** the `data-bs-theme-*` attributes on `<html>` in `templates/base.html` and `templates/500.html`. The site opens in the light theme until a person picks dark.
-- **Look of `/admin/`:** `JAZZMIN_SETTINGS` in `root/settings/base.py`. Colours are Jazzmin's own; add `JAZZMIN_UI_TWEAKS` to change them. Its logo is a file from `static/`, not the one from the Site settings page.
+- **Main colour:** `BRAND_COLOR` in `root/settings/base.py`, for the pages, `/admin/` and emails together.
+- **Greys and corners:** the other `data-bs-theme-*` attributes on `<html>` in `templates/base.html` and `templates/500.html`. The site opens in the light theme until a person picks dark.
+- **Look of `/admin/`:** `JAZZMIN_SETTINGS` in `root/settings/base.py`. The main colour comes from `BRAND_COLOR`; add other changes to `JAZZMIN_UI_TWEAKS`. Its logo is a file from `static/`, not the one from the Site settings page.
 - Keep scripts and styles in `static/`. Inline ones fail the tests, because the content security policy blocks them. Nothing is loaded from a CDN.
 
 ## The example module

@@ -10,6 +10,7 @@ from django_tasks_db.models import DBTaskResult
 from src.apps.whisper.main import resend, send_email
 from src.apps.whisper.models import EmailNotification
 from src.apps.whisper.tasks import MAX_ATTEMPTS, deliver
+from src.core.bll import get_or_create_application
 
 QUEUE = override_settings(TASKS={'default': {'BACKEND': 'django_tasks_db.DatabaseBackend'}})
 SMTP = 'src.apps.whisper.tasks.send_mail'
@@ -33,6 +34,12 @@ class SendTests(TestCase):
         message = mail.outbox[0]
         self.assertIn('Open profile: http://testserver/accounts/profile/', message.body)
         self.assertIn('href="http://testserver/accounts/profile/"', message.alternatives[0][0])
+
+    def test_the_light_logo_is_used_without_a_main_one(self):
+        app = get_or_create_application()
+        app.logo_light = 'light.png'
+        app.save()
+        self.assertIn('/media/light.png"', send_email('Hello', 'Text', ['a@example.com'])[0].html)
 
     def test_text_from_people_is_escaped_and_cannot_add_headers(self):
         send_email('Hello\nBcc: x@example.com', '<script>x</script>', ['a@example.com'])
