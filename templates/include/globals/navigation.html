@@ -11,6 +11,10 @@
     {% url 'accounts:group_list' as link %}
     {% include 'include/globals/nav_item.html' with icon_name='users-group' label='Groups' %}
 {% endif %}
+{% if perms.notes.view_note %}
+    {% url 'notes:note_list' as link %}
+    {% include 'include/globals/nav_item.html' with icon_name='note' label='Notes' %}
+{% endif %}
 {% if perms.whisper.view_emailnotification %}
     {% url 'whisper:emailnotification-list' as link %}
     {% include 'include/globals/nav_item.html' with icon_name='mail' label='Emails' %}

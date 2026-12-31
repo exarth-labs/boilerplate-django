@@ -13,6 +13,9 @@ django-allauth[mfa,socialaccount]==65.23.4
 # Background tasks
 django-tasks-db==0.13.0
 
+# API
+djangorestframework==3.18.3
+
 # Forms, filters and UI
 django-crispy-forms==2.7
 crispy-bootstrap5==2026.9

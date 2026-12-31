@@ -12,6 +12,7 @@
     {% url 'mfa_index' as mfa_url %}
     {% url 'usersessions_list' as sessions_url %}
     {% url 'socialaccount_connections' as connections_url %}
+    {% url 'api:key_list' as keys_url %}
     <div class="card">
         <div class="row g-0">
             <div class="col-12 col-md-3 border-end">
@@ -23,6 +24,7 @@
                         <a class="list-group-item list-group-item-action{% if request.path|startswith:mfa_url %} active{% endif %}" href="{{ mfa_url }}">{% icon 'key' 'me-2' %} Two-factor login</a>
                         <a class="list-group-item list-group-item-action{% if request.path == sessions_url %} active{% endif %}" href="{{ sessions_url }}">{% icon 'device-desktop' 'me-2' %} Devices</a>
                         {% if login_providers %}<a class="list-group-item list-group-item-action{% if request.path == connections_url %} active{% endif %}" href="{{ connections_url }}">{% icon 'users' 'me-2' %} Connected accounts</a>{% endif %}
+                        {% if perms.api.add_apikey %}<a class="list-group-item list-group-item-action{% if request.path == keys_url %} active{% endif %}" href="{{ keys_url }}">{% icon 'code' 'me-2' %} API keys</a>{% endif %}
                     </nav>
                 </div>
             </div>

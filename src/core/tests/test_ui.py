@@ -36,7 +36,7 @@ class UiTests(TestCase):
             None: ['website:home', 'account_login', 'account_signup', 'account_reset_password', 'account_request_login_code'],
             self.admin: ['website:home', 'dashboard:dashboard', 'accounts:user_list', 'accounts:user_create',
                          'whisper:emailnotification-list', 'accounts:group_list', 'accounts:group_create', 'account_change_password',
-                         'account_logout', 'accounts:profile', 'account_email', 'mfa_index', 'core:site_settings', 'usersessions_list',
+                         'account_logout', 'accounts:profile', 'account_email', 'mfa_index', 'api:key_list', 'notes:note_list', 'notes:note_create', 'core:site_settings', 'usersessions_list',
                          ('accounts:user_detail', self.member.pk), ('accounts:user_delete', self.member.pk),
                          ('accounts:user_update', self.member.pk), ('accounts:user_access', self.member.pk)],
         }

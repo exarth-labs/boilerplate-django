@@ -1,0 +1,39 @@
+{% extends 'layouts/settings.html' %}
+{% load core_tags crispy_forms_filters humanize %}
+{% block subtitle %}API keys{% endblock %}
+{% block content %}
+    <h1 class="h2 mb-1">API keys</h1>
+    <p class="text-secondary mb-4">A key lets a program use the API with your permissions. Give each program its own key, so you can stop one without the others.</p>
+    {% if new_key %}
+        <div class="alert alert-success d-block" role="status">
+            <h2 class="h4 mb-1">Copy your new key now</h2>
+            <p class="mb-2">It is not shown again.</p>
+            <input class="form-control font-monospace" type="text" readonly value="{{ new_key }}" aria-label="Your new API key" autofocus>
+        </div>
+    {% endif %}
+    {% if keys %}
+        <div class="table-responsive border rounded mb-4">
+            <table class="table table-vcenter table-mobile-md mb-0">
+                <thead><tr><th>Name</th><th>Starts with</th><th>Last used</th><th>Stops working</th><th><span class="visually-hidden">Actions</span></th></tr></thead>
+                <tbody>
+                {% for key in keys %}
+                    <tr>
+                        <td data-label="Name">{{ key.name }}</td>
+                        <td data-label="Starts with"><code>{{ key.prefix }}</code></td>
+                        <td class="text-secondary" data-label="Last used">{{ key.last_used_at|naturaltime|default:"Never" }}</td>
+                        <td data-label="Stops working">{% if key.expired %}<span class="badge bg-red-lt">Expired</span>{% else %}{{ key.expires_at|date:"j M Y" }}{% endif %}</td>
+                        <td class="text-md-end"><a class="btn btn-icon" href="{% url 'api:key_delete' key.pk %}" data-dialog aria-label="Delete {{ key.name }}">{% icon 'trash' %}</a></td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% endif %}
+    <h2 class="h3">Add a key</h2>
+    {# The address is needed: after the password question this page is shown at another one. #}
+    <form method="post" action="{% url 'api:key_list' %}">
+        {% csrf_token %}
+        {{ form|crispy }}
+        <button type="submit" class="btn btn-primary">Add key</button>
+    </form>
+{% endblock %}

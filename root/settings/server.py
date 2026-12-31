@@ -3,7 +3,7 @@ from cryptography.fernet import Fernet
 from django.core.exceptions import ImproperlyConfigured
 
 from .base import *  # noqa: F403
-from .base import MIDDLEWARE, env, smtp_mailer
+from .base import MIDDLEWARE, REST_FRAMEWORK, env, smtp_mailer
 
 DEBUG = False
 
@@ -65,6 +65,7 @@ if env.bool('BEHIND_PROXY', default=False):
     SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
     # The visitor's address, for the login limits. Without it everyone would share the proxy's address.
     ALLAUTH_TRUSTED_PROXY_COUNT = env.int('PROXY_COUNT', default=1)
+    REST_FRAMEWORK = {**REST_FRAMEWORK, 'NUM_PROXIES': ALLAUTH_TRUSTED_PROXY_COUNT}
 
 """ STATIC FILES ------------------------------------------------------------------------------------- """
 

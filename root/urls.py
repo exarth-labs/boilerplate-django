@@ -16,6 +16,9 @@ urlpatterns += [
     path('admin/', admin.site.urls),
     path('whisper/', include('src.apps.whisper.urls')),
     path('audit/', include('src.apps.audit.urls')),
+    path('notes/', include('src.apps.notes.urls')),
+    path('accounts/api-keys/', include('src.apps.api.urls')),
+    path('api/v1/', include('src.apps.api.routes')),
 ]
 
 """ INTERNAL REQUIRED APPS ----------------------------------------------------------------------------------------- """

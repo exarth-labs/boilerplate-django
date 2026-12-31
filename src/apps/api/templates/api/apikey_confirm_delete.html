@@ -1,0 +1,3 @@
+{% extends 'include/base/base_delete.html' %}
+{% block consequence %}The program that uses this key stops working at once. This cannot be undone.{% endblock %}
+{% block cancel_url %}{% url 'api:key_list' %}{% endblock %}

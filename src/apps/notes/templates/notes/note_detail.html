@@ -1,0 +1,15 @@
+{% extends 'layouts/app.html' %}
+{% load core_tags %}
+{% block subtitle %}{{ object }}{% endblock %}
+{% block pretitle %}<div class="page-pretitle"><a class="text-reset" href="{% url 'notes:note_list' %}">Notes</a></div>{% endblock %}
+{% block title %}{{ object }}{% endblock %}
+{% block toolbar_actions %}
+    {% if perms.notes.change_note %}<a class="btn" href="{% url 'notes:note_update' object.pk %}">{% icon 'pencil' %} Edit</a>{% endif %}
+    {% if perms.notes.delete_note %}<a class="btn btn-outline-danger" href="{% url 'notes:note_delete' object.pk %}" data-dialog>{% icon 'trash' %} Delete</a>{% endif %}
+{% endblock %}
+{% block content %}
+    <div class="card">
+        <div class="card-body text-break">{{ object.text|linebreaks|default:"No text." }}</div>
+        <div class="card-footer text-secondary">Added by {{ object.created_by|check_null }} on {{ object.created_at|date:"j M Y, H:i" }}</div>
+    </div>
+{% endblock %}

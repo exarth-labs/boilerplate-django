@@ -42,6 +42,7 @@ INSTALLED_APPS = [
     'django_filters',
     'phonenumber_field',
     'django_tasks_db',
+    'rest_framework',
 
     # WEB APPS
     'allauth',
@@ -54,6 +55,8 @@ INSTALLED_APPS = [
     # OTHER APPS
     'src.apps.whisper.apps.WhisperConfig',
     'src.apps.audit.apps.AuditConfig',
+    'src.apps.api.apps.ApiConfig',
+    'src.apps.notes.apps.NotesConfig',  # the example module
 
     # YOUR APPS
     'src.core.apps.CoreConfig',
@@ -179,6 +182,21 @@ def smtp_mailer():
 # Runs a task at once, inside the request. server.py uses a queue and a worker instead.
 TASKS = {'default': {'BACKEND': 'django.tasks.backends.immediate.ImmediateBackend'}}
 
+""" API ---------------------------------------------------------------------------------------------- """
+
+# Every address needs a key and the permission of its model, unless its view says otherwise.
+REST_FRAMEWORK = {
+    'DEFAULT_AUTHENTICATION_CLASSES': ['src.apps.api.base.ApiKeyAuthentication'],
+    'DEFAULT_PERMISSION_CLASSES': ['src.apps.api.base.ModelPermissions'],
+    'DEFAULT_RENDERER_CLASSES': ['rest_framework.renderers.JSONRenderer'],
+    'DEFAULT_PARSER_CLASSES': ['rest_framework.parsers.JSONParser'],
+    'DEFAULT_PAGINATION_CLASS': 'src.apps.api.base.Pages',
+    'DEFAULT_FILTER_BACKENDS': ['django_filters.rest_framework.DjangoFilterBackend'],
+    'DEFAULT_THROTTLE_CLASSES': ['rest_framework.throttling.UserRateThrottle'],
+    'DEFAULT_THROTTLE_RATES': {'user': '120/min'},
+    'NUM_PROXIES': 0,  # server.py sets the real number
+}
+
 """ LOGGING ------------------------------------------------------------------------------------------ """
 
 # Everything goes to the console. The server's process manager keeps the log.
@@ -249,15 +267,17 @@ JAZZMIN_SETTINGS = {
     'copyright': 'Exarth',
     'user_avatar': lambda user: user.profile_image.url if user.profile_image else '',
     'topmenu_links': [{'name': 'Back to the site', 'url': 'dashboard:dashboard'}],
-    'order_with_respect_to': ['accounts', 'auth', 'whisper', 'audit', 'django_tasks_database', 'core'],
+    'order_with_respect_to': ['accounts', 'auth', 'notes', 'whisper', 'audit', 'api', 'django_tasks_database', 'core'],
     'dashboard_counts': ['accounts.User', 'auth.Group', 'whisper.EmailNotification', 'audit.AuditEvent'],
     'icons': {
         'account.EmailAddress': 'fas fa-at',
         'accounts.User': 'fas fa-user',
+        'api.ApiKey': 'fas fa-code',
         'audit.AuditEvent': 'fas fa-clipboard-list',
         'auth.Group': 'fas fa-users',
         'core.Application': 'fas fa-cog',
         'mfa.Authenticator': 'fas fa-key',
+        'notes.Note': 'fas fa-sticky-note',
         'socialaccount.SocialAccount': 'fas fa-share-alt',
         'socialaccount.SocialApp': 'fas fa-plug',
         'socialaccount.SocialToken': 'fas fa-lock',
