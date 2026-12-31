@@ -20,6 +20,8 @@
     {% include 'include/globals/nav_item.html' with icon_name='history' label='Audit log' %}
 {% endif %}
 {% if request.user.is_superuser %}
+    {% url 'core:site_settings' as link %}
+    {% include 'include/globals/nav_item.html' with icon_name='adjustments' label='Site settings' %}
     {% url 'admin:index' as link %}
     {% include 'include/globals/nav_item.html' with icon_name='settings' label='Admin' %}
 {% endif %}

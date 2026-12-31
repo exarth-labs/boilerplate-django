@@ -53,6 +53,7 @@ TASKS = {'default': {'BACKEND': 'django_tasks_db.DatabaseBackend'}}
 """ HTTPS -------------------------------------------------------------------------------------------- """
 
 SECURE_SSL_REDIRECT = True
+SECURE_REDIRECT_EXEMPT = [r'^health/']  # a monitor inside the network may use plain HTTP
 SESSION_COOKIE_SECURE = True
 CSRF_COOKIE_SECURE = True
 ACCOUNT_DEFAULT_HTTP_PROTOCOL = 'https'

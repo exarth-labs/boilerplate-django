@@ -21,6 +21,7 @@ urlpatterns += [
 """ INTERNAL REQUIRED APPS ----------------------------------------------------------------------------------------- """
 urlpatterns += [
     path('', include('src.website.urls', namespace='website')),
+    path('', include('src.core.urls')),
     path('dashboard/', include('src.services.dashboard.urls', namespace='dashboard')),
     path('accounts/', include('src.services.accounts.urls', namespace='accounts')),
 ]

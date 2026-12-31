@@ -31,6 +31,7 @@ class PageTests(TestCase):
             reverse('accounts:group_update', args=[self.group.pk]),
             reverse('accounts:group_delete', args=[self.group.pk]),
             reverse('whisper:emailnotification-list'),
+            reverse('core:site_settings'),
         ]
 
     def test_superuser_can_open_every_page(self):
