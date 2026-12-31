@@ -97,17 +97,32 @@ Migrations are part of the code. After a model change, run `python manage.py mak
 
 ## Work with Claude Code
 
-Open this folder in [Claude Code](https://code.claude.com/docs) and it reads these files by itself. They are also a short guide for people.
+Claude starts every session without knowing the project. The files below tell it what the project is and how to work in it, so you do not have to explain it each time. Open this folder in [Claude Code](https://code.claude.com/docs), start a session and say what you need in your own words.
 
-| File | Holds |
+| Part | When it is used | What it does |
+|---|---|---|
+| `CLAUDE.md` | Read at the start of every session | The project in short: commands, folders, and the rules for every change |
+| `.claude/rules/` | Read when Claude opens a matching file | `security.md` and `performance.md` for Python code, `pages.md` for templates, CSS and JavaScript, `tests.md` for tests |
+| `.claude/skills/` | When you type the command | Step-by-step guides for work that repeats, see below |
+| `.claude/settings.json` | Always | Claude's file tools may not open `.env`, the local database or uploads, and Claude asks before `git push` |
+
+The first three are instructions. Only `settings.json` blocks anything, and not completely: a script that Claude runs can still read those files. Keep live keys off your computer.
+
+### Commands
+
+| Type | What happens |
 |---|---|
-| `CLAUDE.md` | What the project is, its commands and folders, and the rules for every change |
-| `.claude/rules/` | Rules for security, speed, pages and tests. Each is read when a matching file is opened |
-| `.claude/skills/add-module/` | `/add-module notes` adds an app with list, form and delete pages, permissions and tests |
-| `.claude/skills/new-project/` | `/new-project "My site"` turns a copy of this repository into a new project |
-| `.claude/settings.json` | Claude's file tools may not open `.env`, the local database or uploads, and it asks before `git push` |
+| `/add-module invoices` | Claude asks which fields you need and who may see and change them. Then it adds the app with list, form and delete pages, a search, permissions, a menu link and tests, and runs the tests. Claude may also use this guide by itself when you ask for a new module |
+| `/new-project "My site"` | Run it in a copy of this repository, not here. Claude asks about the name, license, sign-up and logo, then changes the name, settings and README. It runs only when you type it |
 
-Your own notes go in `CLAUDE.local.md`, which git ignores.
+After `/add-module`, give the new permissions to a group on the Groups page. Until then only superusers see the module.
+
+### Change the setup
+
+- **A rule:** edit the file in plain English. Keep `CLAUDE.md` short, because it is read every time, and put details in `.claude/rules/`.
+- **A new command:** add `.claude/skills/<name>/SKILL.md`. Copy an existing one to start.
+- **Notes only for you:** write them in `CLAUDE.local.md`. Git ignores it.
+- Commit changes to these files like code, so the whole team gets them.
 
 ## Folders
 
