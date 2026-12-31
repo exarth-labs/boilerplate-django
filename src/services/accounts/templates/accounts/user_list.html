@@ -1,80 +1,30 @@
 {% extends 'include/base/base_list.html' %}
-
+{% load core_tags %}
+{% block pretitle %}<div class="page-pretitle">People</div>{% endblock %}
 {% block toolbar_actions %}
-    {% if perms.accounts.add_user %}
-        <a href="{% url 'accounts:user_create' %}" class="btn fw-bold btn-primary shadow-sm">
-            <i class="bx bx-plus"></i> Add New
-        </a>
-    {% endif %}
+    {% if perms.accounts.add_user %}<a class="btn btn-primary" href="{% url 'accounts:user_create' %}">{% icon 'plus' %} Add user</a>{% endif %}
 {% endblock %}
-
 {% block sub_content %}
-    {% if object_list %}
-        <thead class="table-light">
+    <thead>
+    <tr><th>Name</th><th>Phone</th><th>Role</th><th>Status</th><th>Joined</th></tr>
+    </thead>
+    <tbody>
+    {% for obj in object_list %}
         <tr>
-            <th class="text-nowrap"><i class="bx bx-hash me-1"></i>ID</th>
-            <th class="text-nowrap"><i class="bx bx-user me-1"></i>Name</th>
-            <th class="text-nowrap"><i class="bx bx-envelope me-1"></i>Email</th>
-            <th class="text-nowrap"><i class="bx bx-phone me-1"></i>Phone</th>
-            <th class="text-nowrap"><i class="bx bx-briefcase me-1"></i>Type</th>
-            <th class="text-nowrap text-center"><i class="bx bx-check-circle me-1"></i>Status</th>
-            <th class="text-nowrap text-center"><i class="bx bx-cog me-1"></i>Actions</th>
+            <td data-label="Name">
+                <div class="d-flex align-items-center gap-3">
+                    {% include 'include/globals/avatar.html' with person=obj %}
+                    <div>
+                        <a class="text-reset fw-medium" href="{% url 'accounts:user_detail' obj.pk %}">{{ obj }}</a>
+                        <div class="text-secondary">{{ obj.email }}</div>
+                    </div>
+                </div>
+            </td>
+            <td data-label="Phone">{{ obj.phone_number|check_null }}</td>
+            <td data-label="Role">{{ obj.role }}</td>
+            <td data-label="Status"><span class="badge {{ obj.is_active|yesno:'bg-green-lt,bg-secondary-lt' }}">{{ obj.is_active|yesno:"Active,Inactive" }}</span></td>
+            <td class="text-secondary" data-label="Joined">{{ obj.date_joined|date:"j M Y" }}</td>
         </tr>
-        </thead>
-        <tbody>
-        {% for obj in object_list %}
-            <tr>
-                <td class="fw-bold text-muted">#{{ obj.id }}</td>
-                <td>
-                    <div class="d-flex align-items-center">
-                        <div>
-                            <div class="fw-semibold">{{ obj.get_full_name|default:obj.username }}</div>
-                            <small class="text-muted">@{{ obj.username }}</small>
-                        </div>
-                    </div>
-                </td>
-                <td>
-                    <a href="mailto:{{ obj.email }}" class="text-decoration-none">
-                        {{ obj.email }}
-                    </a>
-                </td>
-                <td>
-                    {% if obj.phone_number %}
-                        <a href="tel:{{ obj.phone_number }}" class="text-decoration-none">
-                            {{ obj.phone_number }}
-                        </a>
-                    {% else %}
-                        <span class="text-muted">—</span>
-                    {% endif %}
-                </td>
-                <td>
-                    <span class="badge bg-light text-dark border">
-                        <i class="bx bx-briefcase me-1"></i>{{ obj.get_user_type_display }}
-                    </span>
-                </td>
-                <td class="text-center">
-                    {% if obj.is_active %}
-                        <span class="badge bg-success-subtle text-success">
-                            <i class="bx bx-check-circle me-1"></i>Active
-                        </span>
-                    {% else %}
-                        <span class="badge bg-danger-subtle text-danger">
-                            <i class="bx bx-x-circle me-1"></i>Inactive
-                        </span>
-                    {% endif %}
-                </td>
-                <td class="text-center">
-                    <div class="btn-group btn-group-sm" role="group">
-                        <a href="{% url 'accounts:user_detail' obj.pk %}"
-                           class="btn btn-light">
-                            <i class="bx bx-show"></i>
-                        </a>
-                    </div>
-                </td>
-            </tr>
-        {% endfor %}
-        </tbody>
-    {% else %}
-        {% include 'include/globals/data-not-found.html' %}
-    {% endif %}
+    {% endfor %}
+    </tbody>
 {% endblock %}

@@ -7,6 +7,6 @@ app_name = 'whisper'
 
 urlpatterns = [
     path('email/list/', EmailNotificationListView.as_view(), name='emailnotification-list'),
-    path('email/<str:pk>/retry/', EmailNotificationRetryView.as_view(), name='emailnotification-retry'),
+    path('email/<int:pk>/retry/', EmailNotificationRetryView.as_view(), name='emailnotification-retry'),
 
 ]

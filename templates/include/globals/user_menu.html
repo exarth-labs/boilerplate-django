@@ -1,0 +1,21 @@
+{% load core_tags %}
+<div class="nav-item dropdown">
+    <button type="button" class="nav-link d-flex align-items-center border-0 bg-transparent" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Account menu">
+        {% include 'include/globals/avatar.html' with person=request.user %}
+        <span class="d-none d-md-block ps-2 text-start">
+            {{ request.user|truncatechars:22 }}
+            <span class="d-block small text-secondary">{{ request.user.role }}</span>
+        </span>
+    </button>
+    <div class="dropdown-menu dropdown-menu-end">
+        <div class="dropdown-item-text text-secondary text-truncate">{{ request.user.email }}</div>
+        <div class="dropdown-divider"></div>
+        <a class="dropdown-item" href="{% url 'accounts:profile' %}">{% icon 'user' 'dropdown-item-icon' %} Profile</a>
+        <a class="dropdown-item" href="{% url 'account_change_password' %}">{% icon 'lock' 'dropdown-item-icon' %} Change password</a>
+        <div class="dropdown-divider"></div>
+        <form method="post" action="{% url 'account_logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="dropdown-item">{% icon 'logout' 'dropdown-item-icon' %} Log out</button>
+        </form>
+    </div>
+</div>

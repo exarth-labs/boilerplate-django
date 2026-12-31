@@ -1,0 +1,4 @@
+<label class="form-check mb-0">
+    <input class="form-check-input" type="checkbox" name="{{ field.html_name }}" value="{{ permission.pk }}"{% if permission.checked %} checked{% endif %}{% if not text %} aria-label="{{ permission.name }}{% if permission.inherited %} (given by a group){% endif %}"{% endif %}>
+    {% if text or permission.inherited %}<span class="form-check-label">{{ text }}{% if permission.inherited %} <span class="text-secondary">by group</span>{% endif %}</span>{% endif %}
+</label>

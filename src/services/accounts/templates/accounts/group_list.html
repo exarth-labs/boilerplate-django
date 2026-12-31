@@ -1,0 +1,21 @@
+{% extends 'include/base/base_list.html' %}
+{% load core_tags %}
+{% block pretitle %}<div class="page-pretitle">People</div>{% endblock %}
+{% block toolbar_actions %}<a class="btn btn-primary" href="{% url 'accounts:group_create' %}">{% icon 'plus' %} Add group</a>{% endblock %}
+{% block sub_content %}
+    <thead>
+    <tr><th>Name</th><th>Users</th><th>Permissions</th><th><span class="visually-hidden">Actions</span></th></tr>
+    </thead>
+    <tbody>
+    {% for group in object_list %}
+        <tr>
+            <td data-label="Name"><a href="{% url 'accounts:group_update' group.pk %}">{{ group.name }}</a></td>
+            <td data-label="Users"><a href="{% url 'accounts:user_list' %}?group={{ group.pk }}">{{ group.user_count }}</a></td>
+            <td data-label="Permissions">{{ group.permission_count }}</td>
+            <td class="text-md-end">
+                <a class="btn btn-icon" href="{% url 'accounts:group_delete' group.pk %}" data-dialog aria-label="Delete {{ group.name }}">{% icon 'trash' %}</a>
+            </td>
+        </tr>
+    {% endfor %}
+    </tbody>
+{% endblock %}

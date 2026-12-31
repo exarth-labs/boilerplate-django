@@ -1,0 +1,31 @@
+{# The menu row. Add your own pages here, each behind the permission its view checks. #}
+{% if request.user.is_staff %}
+    {% url 'dashboard:dashboard' as link %}
+    {% include 'include/globals/nav_item.html' with icon_name='layout-dashboard' label='Dashboard' %}
+    {% if perms.accounts.view_user %}
+        {% url 'accounts:user_list' as link %}
+        {% include 'include/globals/nav_item.html' with icon_name='users' label='Users' %}
+    {% endif %}
+{% endif %}
+{% if request.user.is_superuser %}
+    {% url 'accounts:group_list' as link %}
+    {% include 'include/globals/nav_item.html' with icon_name='users-group' label='Groups' %}
+{% endif %}
+{% if perms.notes.view_note %}
+    {% url 'notes:note_list' as link %}
+    {% include 'include/globals/nav_item.html' with icon_name='note' label='Notes' %}
+{% endif %}
+{% if perms.whisper.view_emailnotification %}
+    {% url 'whisper:emailnotification-list' as link %}
+    {% include 'include/globals/nav_item.html' with icon_name='mail' label='Emails' %}
+{% endif %}
+{% if request.user.is_staff and perms.audit.view_auditevent %}
+    {% url 'audit:event_list' as link %}
+    {% include 'include/globals/nav_item.html' with icon_name='history' label='Audit log' %}
+{% endif %}
+{% if request.user.is_superuser %}
+    {% url 'core:site_settings' as link %}
+    {% include 'include/globals/nav_item.html' with icon_name='adjustments' label='Site settings' %}
+    {% url 'admin:index' as link %}
+    {% include 'include/globals/nav_item.html' with icon_name='settings' label='Admin' %}
+{% endif %}

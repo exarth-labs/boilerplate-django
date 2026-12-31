@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block body %}
+    <div class="page page-center">
+        <main class="container container-tight py-4 text-center" id="content" tabindex="-1">
+            <div class="error-code mb-3" aria-hidden="true">{% block code %}{% endblock %}</div>
+            <h1 class="h2">{% block title %}{% endblock %}</h1>
+            <p class="fs-3 text-secondary mb-4">{% block message %}{% endblock %}</p>
+            <a class="btn btn-primary" href="{% url 'website:home' %}">Go to the home page</a>
+        </main>
+    </div>
+{% endblock %}

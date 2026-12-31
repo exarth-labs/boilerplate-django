@@ -1,0 +1,16 @@
+{% load static %}
+{# The logo uploaded in the admin, or the Exarth logo from static/img with the site name: first word on top, the rest under it. #}
+<a class="d-inline-flex align-items-center text-reset text-decoration-none" href="{% url 'website:home' %}">
+    {% if app.logo_light or app.logo_dark or app.logo %}
+        {% with light=app.logo_light|default:app.logo|default:app.logo_dark dark=app.logo_dark|default:app.logo|default:app.logo_light %}
+            <img class="brand-logo hide-theme-dark" src="{{ light.url }}" alt="{{ app.name }}">
+            <img class="brand-logo hide-theme-light" src="{{ dark.url }}" alt="{{ app.name }}">
+        {% endwith %}
+    {% else %}
+        <img class="brand-logo me-2 hide-theme-dark" src="{% static 'img/logo-light-theme.png' %}" alt="" width="32" height="32">
+        <img class="brand-logo me-2 hide-theme-light" src="{% static 'img/logo-dark-theme.png' %}" alt="" width="32" height="32">
+        {% with words=app.name.split %}
+            <span class="brand-name">{{ words.0 }}{% if words|length > 1 %} <span class="brand-name-rest">{{ words|slice:'1:'|join:' ' }}</span>{% endif %}</span>
+        {% endwith %}
+    {% endif %}
+</a>

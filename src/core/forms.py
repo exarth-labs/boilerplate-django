@@ -1,84 +1,36 @@
 from django import forms
-from crispy_forms.helper import FormHelper
-from crispy_forms.layout import Layout, Row, Column
 
-from django import forms
-from crispy_forms.helper import FormHelper
-from crispy_forms.layout import Layout, Row, Column
+from .models import Application
 
 
-def get_dynamic_crispy_form(
-        model,
-        fields='__all__',
-        exclude=None,  # <--- New parameter
-        widgets=None,
-        placeholders=None,
-        column_classes=None,
-        empty_labels=None,
-        enable_help_texts=True,  # <---- Keep this feature
-        form_class='row g-3',
-        label_class='form-label'
-):
-    model_name = model._meta.verbose_name.title()
-    widgets = widgets or {}
-    exclude = exclude or []  # Default empty list
+class ApplicationForm(forms.ModelForm):
+    IMAGES = ('favicon', 'logo', 'logo_light', 'logo_dark')
+    IMAGE_MAX_BYTES = 2 * 1024 * 1024
 
-    class BaseDynamicForm(forms.ModelForm):
-        def __init__(self, *args, **kwargs):
-            super().__init__(*args, **kwargs)
+    class Meta:
+        model = Application
+        fields = ['name', 'short_name', 'tagline', 'description', 'logo', 'logo_light', 'logo_dark', 'favicon',
+                  'contact_email1', 'contact_email2', 'contact_phone1', 'contact_phone2', 'address', 'terms_url']
+        labels = {
+            'logo_light': 'Logo for the light theme', 'logo_dark': 'Logo for the dark theme',
+            'contact_email1': 'Support email', 'contact_email2': 'Second email',
+            'contact_phone1': 'Phone', 'contact_phone2': 'Second phone', 'terms_url': 'Terms page',
+        }
+        help_texts = {
+            'name': 'Shown in the menu, on the login page and in emails.', 'short_name': '', 'tagline': '',
+            'description': '', 'address': '', 'terms_url': '',
+            'logo': 'PNG, JPEG or WebP, up to 2 MB. It replaces the name in the menu.',
+            'logo_light': 'If the logo is hard to see on a light background.',
+            'logo_dark': 'If the logo is hard to see on a dark background.',
+            'favicon': 'The small picture in the browser tab.',
+            'contact_email1': 'Shown at the bottom of emails.', 'contact_email2': '',
+            'contact_phone1': 'With the country code, for example +1 202 555 0123', 'contact_phone2': '',
+        }
+        widgets = {'description': forms.Textarea(attrs={'rows': 3})}
 
-            for field_name, field in self.fields.items():
-                verbose_field = field_name.replace("_", " ")
-
-                # --- Enable or disable help texts ---
-                if enable_help_texts:
-                    field.help_text = field.help_text or ''
-                else:
-                    field.help_text = ''
-
-                # --- Placeholder ---
-                if isinstance(field.widget, (forms.TextInput, forms.Textarea)):
-                    placeholder = (
-                        placeholders[field_name]
-                        if placeholders and field_name in placeholders
-                        else f"Enter {model_name} {verbose_field}"
-                    )
-                    field.widget.attrs['placeholder'] = placeholder
-
-                # --- Empty label for ChoiceFields ---
-                if hasattr(field, 'empty_label') and field.empty_label is not None:
-                    field.empty_label = (
-                        empty_labels[field_name]
-                        if empty_labels and field_name in empty_labels
-                        else f"Select {model_name} {verbose_field}"
-                    )
-
-                # --- DateTime Fields ---
-                if isinstance(field, forms.DateTimeField) or isinstance(field.widget, forms.DateTimeInput):
-                    field.widget = forms.DateTimeInput(attrs={'type': 'datetime-local'})
-
-                if isinstance(field, forms.DateField) or isinstance(field.widget, forms.DateInput):
-                    field.widget = forms.DateTimeInput(attrs={'type': 'date'})
-
-            # Crispy helper
-            self.helper = FormHelper()
-            self.helper.form_class = form_class
-            self.helper.label_class = label_class
-            self.helper.layout = Layout(
-                Row(
-                    *[
-                        Column(field_name,
-                               css_class=column_classes.get(field_name, 'col-md-12') if column_classes else 'col-md-12')
-                        for field_name in self.fields
-                    ]
-                )
-            )
-
-    Meta = type('Meta', (), {
-        'model': model,
-        'fields': fields,
-        'exclude': exclude,  # <--- Add exclude here
-        'widgets': widgets,
-    })
-
-    return type(f'{model.__name__}DynamicForm', (BaseDynamicForm,), {'Meta': Meta})
+    def clean(self):
+        for name in self.IMAGES:
+            image = self.cleaned_data.get(name)
+            if image and name in self.changed_data and image.size > self.IMAGE_MAX_BYTES:
+                self.add_error(name, 'The picture is larger than 2 MB.')
+        return super().clean()

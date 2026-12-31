@@ -1,0 +1,32 @@
+{% extends 'include/base/base_form.html' %}
+{% load crispy_forms_filters %}
+{% block subtitle %}Site settings{% endblock %}
+{% block pretitle %}<div class="page-pretitle">System</div>{% endblock %}
+{% block title %}Site settings{% endblock %}
+{% block form_fields %}
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    <h2 class="h3">Name</h2>
+    <div class="row">
+        <div class="col-md-8">{{ form.name|as_crispy_field }}</div>
+        <div class="col-md-4">{{ form.short_name|as_crispy_field }}</div>
+    </div>
+    {{ form.tagline|as_crispy_field }}
+    {{ form.description|as_crispy_field }}
+    <h2 class="h3 mt-4">Pictures</h2>
+    <div class="row">
+        <div class="col-md-6">{{ form.logo|as_crispy_field }}</div>
+        <div class="col-md-6">{{ form.favicon|as_crispy_field }}</div>
+        <div class="col-md-6">{{ form.logo_light|as_crispy_field }}</div>
+        <div class="col-md-6">{{ form.logo_dark|as_crispy_field }}</div>
+    </div>
+    <h2 class="h3 mt-4">Contact</h2>
+    <div class="row">
+        <div class="col-md-6">{{ form.contact_email1|as_crispy_field }}</div>
+        <div class="col-md-6">{{ form.contact_email2|as_crispy_field }}</div>
+        <div class="col-md-6">{{ form.contact_phone1|as_crispy_field }}</div>
+        <div class="col-md-6">{{ form.contact_phone2|as_crispy_field }}</div>
+    </div>
+    {{ form.address|as_crispy_field }}
+    {{ form.terms_url|as_crispy_field }}
+{% endblock %}

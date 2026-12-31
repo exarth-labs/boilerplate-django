@@ -1,0 +1,25 @@
+{% extends 'include/base/base_form.html' %}
+{% block subtitle %}Access{% endblock %}
+{% block pretitle %}<div class="page-pretitle"><a class="text-reset" href="{% url 'accounts:user_detail' object.pk %}">{{ object }}</a></div>{% endblock %}
+{% block title %}Access{% endblock %}
+{% block form_fields %}
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    {% if not object.is_staff %}
+        <div class="alert alert-info">This user is not staff. The dashboard and the user pages stay closed for them, whatever you choose here.</div>
+    {% endif %}
+    <fieldset class="mb-4">
+        <legend class="h4">Groups</legend>
+        {% if form.groups.errors %}<div class="text-danger">{{ form.groups.errors }}</div>{% endif %}
+        <div class="row g-2">
+            {% for choice in form.groups %}
+                <div class="col-sm-6 col-lg-4">
+                    <label class="d-flex align-items-center gap-2 border rounded p-3">{{ choice.tag }} <span>{{ choice.choice_label }}</span></label>
+                </div>
+            {% empty %}
+                <p class="mb-0">There are no groups yet. <a href="{% url 'accounts:group_create' %}">Add a group</a></p>
+            {% endfor %}
+        </div>
+    </fieldset>
+    {% include 'accounts/include/permission_table.html' with field=form.user_permissions %}
+{% endblock %}

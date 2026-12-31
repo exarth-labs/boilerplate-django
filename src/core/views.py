@@ -1,96 +1,29 @@
-from json import loads
-import time
+from django.contrib.messages.views import SuccessMessageMixin
+from django.urls import reverse_lazy
+from django.views.generic import UpdateView
 
-from django.db import transaction, OperationalError
-from django.http import JsonResponse
-from django.shortcuts import get_object_or_404
-from django.urls import reverse
-from django.views import View
+from src.apps.audit.main import record
+from src.apps.audit.models import AuditEvent
+from src.services.accounts.mixins import SuperUserMixin
 
-from src.core.forms import get_dynamic_crispy_form
+from .bll import get_or_create_application
+from .forms import ApplicationForm
 
 
-class AjaxCRUDView(View):
-    model = None
-    form_class = None
-    redirect_url = None
-    redirect_kwargs = None
+class SiteSettingsView(SuperUserMixin, SuccessMessageMixin, UpdateView):
+    """The site's name, logo and contact details. Keys and passwords stay in .env."""
+    form_class = ApplicationForm
+    template_name = 'core/site_settings.html'
+    success_url = reverse_lazy('core:site_settings')
+    success_message = 'The site settings are saved.'
 
-    def get_form_class(self):
-        if self.form_class:
-            return self.form_class
+    def get_object(self, queryset=None):
+        return get_or_create_application()
 
-        if self.model is None:
-            raise ValueError("You must set the model or form_class attribute.")
-
-        return get_dynamic_crispy_form(self.model)
-
-    def get_object(self):
-        if 'pk' not in self.kwargs:
-            return None
-        return get_object_or_404(self.model, pk=self.kwargs['pk'])
-
-    def get_redirect_url(self, instance):
-        if self.redirect_url:
-            kwargs = self.redirect_kwargs or {}
-            kwargs.setdefault('pk', instance.pk)
-            return reverse(self.redirect_url, kwargs=kwargs)
-        return None
-
-    def post_additional_data(self, instance):
-        """Hook to modify the instance before saving."""
-        pass
-
-    def post(self, request, *args, **kwargs):
-        """Handle POST request with retry logic for database locking."""
-        max_retries = 3
-        retry_delay = 0.1  # 100ms
-
-        for attempt in range(max_retries):
-            try:
-                return self._execute_post(request, *args, **kwargs)
-            except OperationalError as e:
-                if 'database is locked' in str(e) and attempt < max_retries - 1:
-                    time.sleep(retry_delay * (attempt + 1))  # Exponential backoff
-                    continue
-                else:
-                    return JsonResponse({
-                        'status': 'error',
-                        'message': 'Database is temporarily unavailable. Please try again.',
-                    }, status=503)
-
-        return JsonResponse({
-            'status': 'error',
-            'message': 'Request failed after multiple attempts.',
-        }, status=503)
-
-    @transaction.atomic
-    def _execute_post(self, request, *args, **kwargs):
-        """Execute the actual POST logic within a transaction."""
-        obj = self.get_object()
-        form_class = self.get_form_class()
-        form = form_class(request.POST, request.FILES, instance=obj)
-
-        if form.is_valid():
-            instance = form.save(commit=False)
-            self.post_additional_data(instance)
-            instance.save()
-            form.save_m2m()
-            return self.handle_success(instance)
-        return self.handle_error(form)
-
-    def handle_success(self, instance):
-        redirect_url = self.get_redirect_url(instance)
-        return JsonResponse({
-            'status': 'success',
-            'message': f'{self.model.__name__} saved successfully',
-            'id': instance.pk,
-            'redirect_url': redirect_url,
-        })
-
-    def handle_error(self, form):
-        return JsonResponse({
-            'status': 'error',
-            'error_list': loads(form.errors.as_json()),
-            'message': 'Form validation failed',
-        }, status=400)
+    def form_valid(self, form):
+        response = super().form_valid(form)
+        if form.changed_data:
+            record(AuditEvent.Action.CHANGED, 'Site settings', **{
+                name: [str(form.initial.get(name) or '-'), str(getattr(self.object, name) or '-')]
+                for name in form.changed_data})
+        return response

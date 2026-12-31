@@ -1,0 +1,29 @@
+{% extends 'usersessions/base_manage.html' %}
+{% load core_tags humanize %}
+{% block subtitle %}Devices{% endblock %}
+{% block content %}
+    <h1 class="h2 mb-1">Devices</h1>
+    <p class="text-secondary mb-4">Where you are logged in now. If you do not know one, log out the others and change your password.</p>
+    <div class="table-responsive border rounded mb-4">
+        <table class="table table-vcenter table-mobile-md mb-0">
+            <thead><tr><th>Device</th><th>IP address</th><th>Logged in</th><th>Last active</th></tr></thead>
+            <tbody>
+            {% for session in sessions %}
+                <tr>
+                    <td data-label="Device"><span title="{{ session.user_agent }}">{{ session.user_agent|device }}</span>
+                        {% if session.is_current %}<span class="badge bg-green-lt ms-1">This device</span>{% endif %}</td>
+                    <td class="text-secondary" data-label="IP address">{{ session.ip }}</td>
+                    <td class="text-secondary" data-label="Logged in">{{ session.created_at|date:"j M Y, H:i" }}</td>
+                    <td class="text-secondary" data-label="Last active">{{ session.last_seen_at|naturaltime }}</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% if session_count > 1 %}
+        <form method="post" action="{% url 'usersessions_list' %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-primary">Log out other devices</button>
+        </form>
+    {% endif %}
+{% endblock %}

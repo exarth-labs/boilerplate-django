@@ -1,0 +1,20 @@
+{% extends 'include/base/base_list.html' %}
+{% load core_tags %}
+{% block pretitle %}<div class="page-pretitle">System</div>{% endblock %}
+{% block sub_content %}
+    <thead><tr><th>Time</th><th>Person</th><th>Action</th><th>To</th><th>Details</th><th>IP address</th></tr></thead>
+    <tbody>
+    {% for event in object_list %}
+        <tr>
+            <td class="text-secondary text-nowrap" data-label="Time">{{ event.created_at|date:"j M Y, H:i" }}</td>
+            <td data-label="Person">{{ event.actor_name|check_null }}</td>
+            <td data-label="Action"><span class="badge {% if event.action == 'login_failed' or event.action == 'deleted' %}bg-red-lt{% elif event.action == 'access' or event.action == 'password' or event.action == 'two_factor_off' %}bg-yellow-lt{% else %}bg-secondary-lt{% endif %}">{{ event.get_action_display }}</span></td>
+            <td data-label="To">{{ event.target|check_null }}</td>
+            <td class="text-secondary" data-label="Details">
+                {% for line in event.details %}<div>{{ line }}</div>{% empty %}-{% endfor %}
+            </td>
+            <td class="text-secondary" data-label="IP address">{{ event.ip|check_null }}</td>
+        </tr>
+    {% endfor %}
+    </tbody>
+{% endblock %}

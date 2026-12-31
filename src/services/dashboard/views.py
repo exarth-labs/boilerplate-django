@@ -1,23 +1,19 @@
-from django.utils.decorators import method_decorator
-from django.views.generic import (
-    TemplateView
-)
+from django.views.generic import TemplateView
 
-from src.services.accounts.decorators import staff_required_decorator
+from src.services.accounts.mixins import StaffMixin
+
+from .stats import DAYS, email_stats, user_stats
 
 
-@method_decorator(staff_required_decorator, name='dispatch')
-class DashboardView(TemplateView):
-    """
-    Registrations: Today, Month, Year (PAID/UNPAID)
-    Subscriptions: Today, Month, Year (TYPES)
-    Withdrawals  : Today, Month, Year (CALCULATE)
-    """
+class DashboardView(StaffMixin, TemplateView):
     template_name = 'dashboard/dashboard.html'
 
     def get_context_data(self, **kwargs):
-        context = super(DashboardView, self).get_context_data(**kwargs)
-        # context = calculate_statistics(context)
-        # initialization(init=False, mid=False, end=False)
+        context = super().get_context_data(**kwargs)
+        user = self.request.user
+        context['days'] = DAYS
+        if user.has_perm('accounts.view_user'):
+            context['users'] = user_stats()
+        if user.has_perm('whisper.view_emailnotification'):
+            context['emails'] = email_stats()
         return context
-

@@ -1,3 +1,2 @@
 {% extends 'include/base/base_delete.html' %}
-
-
+{% block cancel_url %}{% url 'accounts:user_detail' object.pk %}{% endblock %}

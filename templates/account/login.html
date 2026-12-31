@@ -1,60 +1,59 @@
-{% extends 'account/base.html' %}
-
+{% extends "account/base_entrance.html" %}
 {% load i18n %}
-{% load account socialaccount %}
-{% load static %}
-{% load socialaccount %}
-{% load crispy_forms_tags %}
-
-{% block subtitle %}Login{% endblock %}
-
-
+{% load allauth account crispy_forms_filters %}
+{# allauth 65.23 account/login.html; laid out like the Tabler login page, sign-up link only while sign-up is open. #}
+{% block head_title %}
+    {% trans "Sign In" %}
+{% endblock head_title %}
 {% block content %}
-
-    <div class="card border-0 bg-grey mt-4 rounded-20">
-
-        <div class="card-body p-4">
-            <div class="text-center border-bottom">
-                <h3 class="shadow-text mb-4">Login Now</h3>
+    <h1 class="h2 text-center mb-4">Log in to your account</h1>
+    {% if not SOCIALACCOUNT_ONLY %}
+        <form method="post" action="{% url 'account_login' %}">
+            {% csrf_token %}
+            {{ redirect_field }}
+            {% if form.non_field_errors %}<div class="alert alert-danger" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+            {{ form.login|as_crispy_field }}
+            <div class="mb-3">
+                <div class="d-flex">
+                    <label class="form-label" for="{{ form.password.id_for_label }}">Password</label>
+                    <a class="form-label-description ms-auto" href="{% url 'account_reset_password' %}">I forgot my password</a>
+                </div>
+                <input class="form-control{% if form.password.errors %} is-invalid{% endif %}" type="password" name="{{ form.password.html_name }}"
+                       id="{{ form.password.id_for_label }}" placeholder="Password" autocomplete="current-password" required>
+                {% for error in form.password.errors %}<div class="invalid-feedback">{{ error }}</div>{% endfor %}
             </div>
-            <div class="p-2 mt-3">
-
-                <form class="login row" id="login_form" method="POST"
-                      action="{% url 'account_login' %}">
-                    {% csrf_token %}
-                    {{ form|crispy }}
-
-                    {% if redirect_field_value %}
-                        <input type="hidden" name="{{ redirect_field_name }}"
-                               value="{{ redirect_field_value }}"/>
-                    {% endif %}
-
-                    <div class="col-12">
-                        <button class="btn rounded-pill btn-primary waves-effect waves-light w-100 btn-pd-10"
-                                type="submit">
-                            Sign In
-                        </button>
-                    </div>
-
-                </form>
-            </div>
-        </div>
-        <!-- end card body -->
-    </div>
-
-    <div class="mt-4 text-center">
-        <p class="mb-0">
-            Forget password?
-            <a href="#" 
-               class="fw-semibold text-decoration-underline">
-                Please contact administration
-            </a>
-        </p>
-    </div>
-
+            {% if form.remember %}{{ form.remember|as_crispy_field }}{% endif %}
+            <button type="submit" class="btn btn-primary w-100">Log in</button>
+        </form>
+    {% endif %}
+    {% if LOGIN_BY_CODE_ENABLED or PASSKEY_LOGIN_ENABLED %}
+        {% element hr %}
+        {% endelement %}
+        {% element button_group vertical=True %}
+            {% if PASSKEY_LOGIN_ENABLED %}
+                {% element button type="submit" form="mfa_login" id="passkey_login" tags="prominent,login,outline,primary" %}
+                    {% trans "Sign in with a passkey" %}
+                {% endelement %}
+            {% endif %}
+            {% if LOGIN_BY_CODE_ENABLED %}
+                {% element button href=request_login_code_url tags="prominent,login,outline,primary" %}
+                    {% trans "Send me a sign-in code" %}
+                {% endelement %}
+            {% endif %}
+        {% endelement %}
+    {% endif %}
+    {% if SOCIALACCOUNT_ENABLED %}
+        {% include "socialaccount/snippets/login.html" with page_layout="entrance" %}
+    {% endif %}
+{% endblock content %}
+{% block after_card %}
+    {% if signup_open and not SOCIALACCOUNT_ONLY %}
+        <div class="text-center text-secondary mt-3">No account yet? <a href="{{ signup_url }}">Sign up</a></div>
+    {% endif %}
 {% endblock %}
-
-
-
-
-
+{% block extra_body %}
+    {{ block.super }}
+    {% if PASSKEY_LOGIN_ENABLED %}
+        {% include "mfa/webauthn/snippets/login_script.html" with button_id="passkey_login" %}
+    {% endif %}
+{% endblock %}

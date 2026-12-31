@@ -1,0 +1,20 @@
+{% extends 'layouts/settings.html' %}
+{% load crispy_forms_filters %}
+{% block subtitle %}Profile{% endblock %}
+{% block content %}
+    <h1 class="h2 mb-4">Profile</h1>
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        <div class="row align-items-center mb-2">
+            <div class="col-auto">{% include 'include/globals/avatar.html' with person=request.user size='avatar-xl' %}</div>
+            <div class="col">{{ form.profile_image|as_crispy_field }}</div>
+        </div>
+        <div class="row">
+            <div class="col-md-4">{{ form.first_name|as_crispy_field }}</div>
+            <div class="col-md-4">{{ form.last_name|as_crispy_field }}</div>
+            <div class="col-md-4">{{ form.phone_number|as_crispy_field }}</div>
+        </div>
+        <div class="text-end"><button type="submit" class="btn btn-primary">Save</button></div>
+    </form>
+{% endblock %}

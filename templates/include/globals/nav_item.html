@@ -1,0 +1,7 @@
+{% load core_tags %}
+<li class="nav-item{% if request.path|startswith:link %} active{% endif %}">
+    <a class="nav-link" href="{{ link }}"{% if link == request.path %} aria-current="page"{% endif %}>
+        <span class="nav-link-icon">{% icon icon_name %}</span>
+        <span class="nav-link-title">{{ label }}</span>
+    </a>
+</li>

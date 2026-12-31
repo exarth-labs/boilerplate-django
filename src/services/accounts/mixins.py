@@ -1,12 +1,10 @@
-from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
+from django.contrib.auth.mixins import UserPassesTestMixin
 from django.core.exceptions import PermissionDenied
-from django.http import Http404,  HttpResponse
-from django.shortcuts import redirect
-from django.template import loader
+from django.http import Http404
+from django.shortcuts import get_object_or_404
 
-from src.core.mixins import (CoreListViewMixin, CoreDetailViewMixin, CoreCreateViewMixin,
-    CoreUpdateViewMixin, CoreDeleteViewMixin)
-from src.services.accounts.models import UserType
+from .models import User
+from .permissions import can_manage_user
 
 """ ROLES MIXINS --------------------------------------------------------------------------------------------------- """
 
@@ -31,59 +29,11 @@ class StaffMixin(UserPassesTestMixin):
         raise Http404
 
 
-class StaffOrClientRequiredMixin(UserPassesTestMixin):
+class ManagedUserMixin:
+    """Load the user from the URL, and refuse one the current user may not manage."""
 
-    def test_func(self):
-        user = self.request.user
-        return (
-            user.is_authenticated and (
-                user.is_staff or
-                user.is_superuser or
-                user.user_type == UserType.client
-            )
-        )
-
-    def handle_no_permission(self):
-        raise PermissionDenied("You do not have permission to access this page.")
-
-
-class ClientMixin(LoginRequiredMixin):
-    def dispatch(self, request, *args, **kwargs):
-        user = request.user
-        if user.is_staff:
-            return redirect('dashboard:dashboard')
-
-        company = user.get_company()
-        if not company:
-            return redirect('onboarding:cross_verification')
-
-        if not company.complete_full:
-            return redirect('onboarding:cross_verification')
-
-        return super().dispatch(request, *args, **kwargs)
-
-
-
-class GenericListViewMixin(CoreListViewMixin):
-    permission_prefix = 'accounts'
-
-
-class GenericDetailViewMixin(CoreDetailViewMixin):
-    permission_prefix = 'accounts'
-
-
-class GenericCreateViewMixin(CoreCreateViewMixin):
-    permission_prefix = 'accounts'
-
-
-class GenericUpdateViewMixin(CoreUpdateViewMixin):
-    permission_prefix = 'accounts'
-
-
-class GenericDeleteViewMixin(CoreDeleteViewMixin):
-    permission_prefix = 'accounts'
-
-
-
-
-
+    def get_object(self, queryset=None):
+        user = get_object_or_404(User, pk=self.kwargs['pk'])
+        if not can_manage_user(self.request.user, user):
+            raise PermissionDenied
+        return user

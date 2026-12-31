@@ -1,43 +1,16 @@
 {% load core_tags %}
-
-<div class="card-footer">
-    <div class="row">
-    <div class="col-sm-12 col-md-5 d-flex align-items-center justify-content-center justify-content-md-start">
-        <div class="text-muted">
-            Showing {{ object_list.start_index }} to {{ object_list.end_index }}
-            of {{ object_list.paginator.count }} entries
-        </div>
-    </div>
-    <div class="col-sm-12 col-md-7 d-flex align-items-center justify-content-center justify-content-md-end">
-        <nav aria-label="pagination">
-            <ul class="pagination mb-0">
-
-                {% if object_list.has_previous %}
-                    <li class="page-item">
-                        <a class="page-link"
-                           href="{% relative_url object_list.previous_page_number 'page' request.GET.urlencode %}"
-                           aria-label="Previous">
-                            <i class="mdi mdi-arrow-left"></i>
-                        </a>
-                    </li>
+{% if page_obj.paginator.count %}
+    <nav class="card-footer d-flex align-items-center justify-content-between gap-2" aria-label="Pages">
+        <span class="text-secondary">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }} ({{ page_obj.paginator.count }} total)</span>
+        {% if page_obj.has_other_pages %}
+            <span class="btn-list">
+                {% if page_obj.has_previous %}
+                    <a class="btn" rel="prev" href="{% relative_url page_obj.previous_page_number 'page' request.GET.urlencode %}">{% icon 'chevron-left' %} Previous</a>
                 {% endif %}
-
-                <li class="page-item active">
-                    <span class="page-link">Page {{ object_list.number }} of {{ object_list.paginator.num_pages }}</span>
-                </li>
-
-                {% if object_list.has_next %}
-                    <li class="page-item">
-                        <a class="page-link"
-                           href="{% relative_url object_list.next_page_number 'page' request.GET.urlencode %}"
-                           aria-label="Next">
-                            <i class="mdi mdi-arrow-right"></i>
-                        </a>
-                    </li>
+                {% if page_obj.has_next %}
+                    <a class="btn" rel="next" href="{% relative_url page_obj.next_page_number 'page' request.GET.urlencode %}">Next {% icon 'chevron-right' 'icon-end' %}</a>
                 {% endif %}
-
-            </ul>
-        </nav>
-    </div>
-</div>
-</div>
+            </span>
+        {% endif %}
+    </nav>
+{% endif %}

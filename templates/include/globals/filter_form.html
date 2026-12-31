@@ -1,23 +1,15 @@
-{% load widget_tweaks %}
-
-<div class="card-header mb-0" style="display:flow;">
-    <form method="get" id="search-form" class="mb-0">
-        <div class="row g-2">
+{% load crispy_forms_filters core_tags %}
+{# Labels are hidden: give text fields a placeholder and selects an empty_label. #}
+{% if filter_form %}
+    <form class="card-header filter-bar" method="get" role="search">
+        <div class="row g-2 flex-fill justify-content-end">
             {% for field in filter_form %}
-                <div class="col-md">
-                    {{ field|add_class:"form-control" }}
-                </div>
+                <div class="col-sm-6 col-md-4 col-lg-3">{{ field|as_crispy_field }}</div>
             {% endfor %}
-            <div class="col-md-auto">
-                <button class="btn btn-primary w-100" type="submit">
-                    <i class="fa fa-search"></i> Search
-                </button>
-            </div>
-            <div class="col-md-auto">
-                <button type="button" id="clear-btn" class="btn btn-danger w-100">
-                    <i class="fa fa-brush"></i> Clear
-                </button>
+            <div class="col-auto btn-list flex-nowrap">
+                <button type="submit" class="btn btn-primary btn-icon" aria-label="Search">{% icon 'search' %}</button>
+                {% if request.GET %}<a class="btn" href="{{ request.path }}">Clear</a>{% endif %}
             </div>
         </div>
     </form>
-</div>
+{% endif %}

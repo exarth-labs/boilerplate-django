@@ -1,0 +1,1 @@
+{% if person.profile_image %}<img class="avatar {{ size|default:'avatar-sm' }} rounded-circle" src="{{ person.profile_image.url }}" alt="">{% else %}<span class="avatar {{ size|default:'avatar-sm' }} rounded-circle" aria-hidden="true">{{ person.initials }}</span>{% endif %}

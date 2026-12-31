@@ -1,11 +1,11 @@
-<div class="text-center py-5">
-    <lord-icon src="https://cdn.lordicon.com/szqmhpux.json" trigger="loop"
-               colors="primary:#405189,secondary:#0ab39c"
-               style="width:159px;height:159px">
-    </lord-icon>
-    <h5 class="mt-3">Not data available</h5>
-    <p class="text-muted mb-0">
-        We've searched the database completely but we
-        did not find any result for you.
-    </p>
+{% load core_tags %}
+<div class="empty">
+    <div class="empty-icon">{% icon 'inbox' %}</div>
+    {% if request.GET %}
+        <p class="empty-title">Nothing matches this search</p>
+        <p class="empty-subtitle text-secondary">Change the search or clear it.</p>
+    {% else %}
+        <p class="empty-title">Nothing here yet</p>
+        <p class="empty-subtitle text-secondary">New entries will show up here.</p>
+    {% endif %}
 </div>

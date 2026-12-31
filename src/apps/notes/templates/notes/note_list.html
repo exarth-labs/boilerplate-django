@@ -1,0 +1,20 @@
+{% extends 'include/base/base_list.html' %}
+{% load core_tags %}
+{% block toolbar_actions %}
+    {% if perms.notes.add_note %}<a class="btn btn-primary" href="{% url 'notes:note_create' %}">{% icon 'plus' %} Add note</a>{% endif %}
+{% endblock %}
+{% block sub_content %}
+    <thead><tr><th>Title</th><th>Added by</th><th>Added</th><th><span class="visually-hidden">Actions</span></th></tr></thead>
+    <tbody>
+    {% for note in object_list %}
+        <tr>
+            <td data-label="Title"><a href="{% url 'notes:note_detail' note.pk %}">{{ note }}</a></td>
+            <td data-label="Added by">{{ note.created_by|check_null }}</td>
+            <td class="text-secondary" data-label="Added">{{ note.created_at|date:"j M Y" }}</td>
+            <td class="text-md-end">
+                {% if perms.notes.delete_note %}<a class="btn btn-icon" href="{% url 'notes:note_delete' note.pk %}" data-dialog aria-label="Delete {{ note }}">{% icon 'trash' %}</a>{% endif %}
+            </td>
+        </tr>
+    {% endfor %}
+    </tbody>
+{% endblock %}

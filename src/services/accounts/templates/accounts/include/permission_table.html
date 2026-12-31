@@ -1,0 +1,27 @@
+{# One row for each model. "form" uses PermissionTableMixin, "field" is its permissions field. #}
+<h2 class="h4">{{ field.label }}</h2>
+{% if field.errors %}<div class="text-danger">{{ field.errors }}</div>{% endif %}
+<div class="table-responsive">
+    <table class="table table-vcenter table-mobile-md mb-0">
+        <thead><tr><th>For</th><th>View</th><th>Add</th><th>Change</th><th>Delete</th><th>Other</th></tr></thead>
+        <tbody>
+        {% for row in form.permission_rows %}
+            <tr>
+                <td data-label="For">{{ row.model|capfirst }} <span class="text-secondary">({{ row.app }})</span></td>
+                {% for action, permission in row.actions.items %}
+                    <td data-label="{{ action|capfirst }}">
+                        {% if permission %}{% include 'accounts/include/permission_checkbox.html' with text='' %}{% else %}-{% endif %}
+                    </td>
+                {% endfor %}
+                <td data-label="Other">
+                    {% for permission in row.other %}
+                        {% include 'accounts/include/permission_checkbox.html' with text=permission.name %}
+                    {% empty %}
+                        -
+                    {% endfor %}
+                </td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>

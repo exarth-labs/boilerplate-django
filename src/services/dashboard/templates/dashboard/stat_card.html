@@ -1,0 +1,12 @@
+{% load core_tags humanize %}
+<div class="card card-sm">
+    <div class="card-body">
+        <div class="row align-items-center">
+            <div class="col-auto"><span class="avatar rounded {{ color }}">{% icon icon_name %}</span></div>
+            <div class="col">
+                <div class="fw-medium">{{ value|intcomma }} {{ label }}</div>
+                <div class="text-secondary">{{ note }}</div>
+            </div>
+        </div>
+    </div>
+</div>

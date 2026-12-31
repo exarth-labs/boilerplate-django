@@ -1,94 +1,24 @@
-{% load static %}
-
-<html>
+{% load static %}{% get_static_prefix as static_prefix %}<!DOCTYPE html>
+{# Stands alone: it must work when the database, the layout or the hashed static files do not. #}
+<html lang="en" data-bs-theme-base="gray" data-bs-theme-primary="lime" data-bs-theme-radius="2">
 <head>
-    <title>500 | Internal Server Error</title>
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Fira+Mono:wght@500&display=swap');
-
-        body {
-            height: 95vh;
-            background: #000000;
-            text-align: center;
-            color: #E0E0E0;
-            font-family: 'Fira Mono', monospace;
-        }
-
-        h1 {
-            font-size: 2.5rem;
-            font-family: 'Permanent Marker', cursive;
-        }
-
-        div {
-            transform-style: preserve-3d;
-        }
-
-        svg {
-            width: clamp(300px, 70%, 600px);
-            height: 500px;
-
-        }
-
-        #rocket {
-
-            transform: translateY(750px);
-
-            animation: launch 2s ease-out forwards;
-        }
-
-        @keyframes launch {
-            from {
-                transform: translateY(750px);
-            }
-            to {
-                perspective: 500px;
-                transform: translateY(0px);
-            }
-        }
-
-        #stars {
-            animation: twinkling 2s linear;
-        }
-
-        @keyframes twinkling {
-
-            from {
-                transform: scale(0);
-            }
-            to {
-                transform: scale(1);
-            }
-        }
-
-        .text {
-            opacity: 0;
-            animation: appear 1s ease-in forwards;
-            animation-delay: 1.8s;
-        }
-
-        @keyframes appear {
-            from {
-                opacity: 0;
-            }
-            to {
-                opacity: 1;
-            }
-        }
-
-        a {
-            color: #F66947;
-            text-decoration: none;
-        }
-    </style>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <script src="{{ static_prefix }}js/theme.js"></script>
+    <title>Something went wrong</title>
+    <link rel="stylesheet" href="{{ static_prefix }}vendor/tabler/tabler.min.css">
+    <link rel="stylesheet" href="{{ static_prefix }}vendor/tabler/tabler-themes.min.css">
+    <link rel="stylesheet" href="{{ static_prefix }}css/app.css">
 </head>
 <body>
-<div>
-    <img src="{% static 'core/images/error.png' %}" width="700" height="500" alt="error-img">
-</div>
-<div class="text">
-    <h1>500 Error</h1>
-    <h2>Couldn't launch :(</h2>
-    <h3>Internal Server Error - lets take you <a href="/">BACK</a></h3>
+<div class="page page-center">
+    <main class="container container-tight py-4 text-center">
+        <div class="error-code mb-3" aria-hidden="true">500</div>
+        <h1 class="h2">Something went wrong</h1>
+        <p class="fs-3 text-secondary mb-4">The problem is on our side. Please try again in a few minutes.</p>
+        <a class="btn btn-primary" href="/">Go to the home page</a>
+    </main>
 </div>
 </body>
 </html>
