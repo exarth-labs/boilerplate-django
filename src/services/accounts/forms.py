@@ -26,7 +26,7 @@ class PowerFieldsMixin:
             del self.fields[name]
 
     def status_row(self):
-        names = [name for name in ('user_type', *self.power_fields, 'is_active') if name in self.fields]
+        names = [name for name in (*self.power_fields, 'is_active') if name in self.fields]
         return Row(*[Column(name, css_class='form-group col-md-3 mb-0') for name in names])
 
 
@@ -40,7 +40,6 @@ class UserCreateForm(PowerFieldsMixin, UserCreationForm):
             "phone_number",
             "first_name",
             "last_name",
-            "user_type",
             "is_staff",
             "is_superuser",
             "is_active",
@@ -94,7 +93,6 @@ class UserUpdateForm(PowerFieldsMixin, ModelForm):
             "phone_number",
             "first_name",
             "last_name",
-            "user_type",
             "is_staff",
             "is_superuser",
             "is_active",

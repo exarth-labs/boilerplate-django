@@ -84,7 +84,7 @@ class RecordTests(AuditCase):
     def test_new_power_from_our_page_and_from_admin(self):
         self.as_boss()
         page = reverse('accounts:user_update', args=[self.member.pk])
-        self.client.post(page, {'username': 'member', 'email': 'member@example.com', 'user_type': 'client',
+        self.client.post(page, {'username': 'member', 'email': 'member@example.com',
                                 'is_active': 'on', 'is_staff': 'on'})
         event = self.one('changed')
         self.assertEqual((event.actor, event.target), (self.boss, 'member@example.com'))

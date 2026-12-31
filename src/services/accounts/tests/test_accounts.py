@@ -87,7 +87,7 @@ class LoginTests(AccountCase):
             User.objects.create_user(username='mixed2', email='MIXED@example.com')
         self.client.force_login(self.boss, backend=BACKEND)
         response = self.client.post(reverse('accounts:user_create'), {
-            'username': 'again', 'email': 'MIXED@example.com', 'user_type': 'client',
+            'username': 'again', 'email': 'MIXED@example.com',
             'password1': PASSWORD, 'password2': PASSWORD,
         })
         self.assertIn('email', response.context['form'].errors)
@@ -160,7 +160,7 @@ class EmailChangeTests(AccountCase):
 
     def test_old_email_is_useless_after_staff_change_it(self):
         self.client.force_login(self.boss, backend=BACKEND)
-        data = {'username': 'member', 'user_type': 'client', 'is_active': 'on',
+        data = {'username': 'member', 'is_active': 'on',
                 'date_joined_0': '2026-01-01', 'date_joined_1': '10:00:00'}
         for number, url in enumerate((reverse('accounts:user_update', args=[self.member.pk]),
                                       reverse('admin:accounts_user_change', args=[self.member.pk]))):
@@ -201,11 +201,11 @@ class ProfileTests(AccountCase):
     def test_member_edits_own_profile_and_nothing_else(self):
         self.client.post(self.url, {
             'first_name': 'Sam', 'last_name': 'Lee', 'phone_number': '+12025550123',
-            'email': 'x@example.com', 'is_staff': 'on', 'is_superuser': 'on', 'user_type': 'administration',
+            'email': 'x@example.com', 'is_staff': 'on', 'is_superuser': 'on',
         })
         self.member.refresh_from_db()
         self.assertEqual((str(self.member), str(self.member.phone_number)), ('Sam Lee', '+12025550123'))
-        self.assertEqual((self.member.email, self.member.user_type), ('member@example.com', 'client'))
+        self.assertEqual(self.member.email, 'member@example.com')
         self.assertFalse(self.member.is_staff or self.member.is_superuser)
 
     def test_phone_needs_a_country_code(self):

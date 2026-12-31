@@ -31,7 +31,7 @@ class EscalationTests(TestCase):
     def data(self, user, **extra):
         return {
             'username': user.username, 'email': user.email, 'first_name': 'A', 'last_name': 'B',
-            'user_type': 'client', 'is_active': 'on', **extra,
+            'is_active': 'on', **extra,
         }
 
     # ---- pages
@@ -44,7 +44,7 @@ class EscalationTests(TestCase):
 
     def test_manager_cannot_create_staff_or_superuser(self):
         self.client.post(reverse('accounts:user_create'), {
-            'username': 'new', 'email': 'new@example.com', 'user_type': 'client', 'is_active': 'on',
+            'username': 'new', 'email': 'new@example.com', 'is_active': 'on',
             'password1': 'Str0ng-pass-1', 'password2': 'Str0ng-pass-1', 'is_staff': 'on', 'is_superuser': 'on',
         })
         user = User.objects.get(username='new')
