@@ -15,7 +15,7 @@
             <td data-label="Error">{{ object.error_message|check_null|truncatechars:80 }}</td>
             <td class="text-secondary" data-label="Created">{{ object.created_at|date:"j M Y, H:i" }}</td>
             <td>
-                {% if perms.whisper.change_emailnotification and object.status in 'failed,retry' %}
+                {% if perms.whisper.change_emailnotification and object.can_resend %}
                     <form method="post" action="{% url 'whisper:emailnotification-retry' object.pk %}">{% csrf_token %}<button type="submit" class="btn">{% icon 'refresh' %} Retry</button></form>
                 {% endif %}
             </td>

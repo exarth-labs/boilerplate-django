@@ -1,68 +1,45 @@
-from django.core.mail import send_mail
-from django.db.models import F
+from django.conf import settings
+from django.db import transaction
 from django.template.loader import render_to_string
-from django.utils.html import strip_tags
 
-from src.apps.whisper.models import EmailNotification
+from src.core.bll import get_or_create_application
+
+from .models import EmailNotification
+from .tasks import deliver
 
 
-class NotificationService:
+def send_email(subject, body, recipients, link='', link_text='Open', template='whisper/email/email.html',
+               context=None, obj=None):
+    """
+    Queue one email for each address and keep it in the email log.
 
-    def __init__(self, heading, description, obj=None, recipient_list=None, retry_id=None):
-        self.recipient_list = recipient_list or []
-        self.heading = heading
-        self.obj = obj
-        self.description = description
-        self.retry_id = retry_id
-        self.email_id = []
+    link is a path from reverse(). Everyone with access to the log can read the text, so never put a password,
+    a code or a link that logs someone in here. allauth sends those itself, outside the log.
+    """
+    subject = ' '.join(subject.split())[:255]
+    link = f'{settings.SITE_URL}{link}' if link.startswith('/') else link
+    html = render_to_string(template, {
+        'app': get_or_create_application(), 'site_url': settings.SITE_URL,
+        'subject': subject, 'body': body, 'link': link, 'link_text': link_text, **(context or {}),
+    })
+    emails = [
+        EmailNotification(
+            subject=subject, body=f'{body}\n\n{link_text}: {link}' if link else body, html=html,
+            recipient=address, content_object=obj)
+        for address in dict.fromkeys(recipients)
+    ]
+    # Together, so an email never waits in the log without a task that sends it.
+    with transaction.atomic():
+        for email in emails:
+            email.save()
+            deliver.enqueue(email.pk)
+    return emails
 
-    def create_notification_record(self, emails, status='pending', template_name=None, error_message=None):
-        notifications = [
-            EmailNotification(
-                subject=self.heading,
-                body=self.description,
-                recipient=recipient,
-                status=status,
-                template_name=template_name,
-                error_message=error_message,
-                content_object=self.obj
-            ) for recipient in emails
-        ]
-        created_notifications = EmailNotification.objects.bulk_create(notifications)
-        self.email_id.extend([obj.id for obj in created_notifications])
 
-    def update_notification_record(self, ids, status, error_message=None):
-        queryset = EmailNotification.objects.filter(id__in=ids)
-        if status == 'failed':
-            queryset.update(
-                status=status,
-                error_message=error_message,
-                failed_attempts=F('failed_attempts') + 1
-            )
-        else:
-            queryset.update(
-                status=status,
-                error_message=error_message
-            )
-
-    def send_email_notification_smtp(self, template, context, email=None):
-        email_list = [email] if email else [user.email for user in self.recipient_list]
-        if email_list:
-            if not self.retry_id:
-                self.create_notification_record(email_list, template_name=template)
-            else:
-                self.email_id.append(self.retry_id)
-
-            try:
-                html_message = render_to_string(template, context)
-                plain_message = strip_tags(html_message)
-                send_mail(
-                    self.heading,
-                    plain_message,
-                    None,  # DEFAULT_FROM_EMAIL
-                    email_list,
-                    html_message=html_message
-                )
-                self.update_notification_record(self.email_id, 'sent')
-            except Exception as e:
-                self.update_notification_record(self.email_id, 'failed', error_message=str(e))
+def resend(email_id):
+    """Queue a failed email again. False if it is sent already or still on its way."""
+    with transaction.atomic():
+        if not EmailNotification.objects.stopped().filter(pk=email_id).update(status='pending', failed_attempts=0):
+            return False
+        deliver.enqueue(email_id)
+    return True

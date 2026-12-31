@@ -16,7 +16,6 @@ class EmailNotificationViewTests(TestCase):
         cls.user = User.objects.create_user(username='staff', email='staff@example.com', is_staff=True)
         cls.email = EmailNotification.objects.create(
             subject='Hello', body='Body', recipient='to@example.com', status='failed',
-            template_name='whisper/email/email.html',
         )
         cls.retry_url = reverse('whisper:emailnotification-retry', args=[cls.email.pk])
 

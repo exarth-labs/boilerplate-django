@@ -41,6 +41,7 @@ INSTALLED_APPS = [
     'crispy_bootstrap5',
     'django_filters',
     'phonenumber_field',
+    'django_tasks_db',
 
     # WEB APPS
     'allauth',
@@ -173,6 +174,11 @@ def smtp_mailer():
     }
 
 
+""" BACKGROUND TASKS --------------------------------------------------------------------------------- """
+
+# Runs a task at once, inside the request. server.py uses a queue and a worker instead.
+TASKS = {'default': {'BACKEND': 'django.tasks.backends.immediate.ImmediateBackend'}}
+
 """ LOGGING ------------------------------------------------------------------------------------------ """
 
 # Everything goes to the console. The server's process manager keeps the log.
@@ -243,7 +249,7 @@ JAZZMIN_SETTINGS = {
     'copyright': 'Exarth',
     'user_avatar': lambda user: user.profile_image.url if user.profile_image else '',
     'topmenu_links': [{'name': 'Back to the site', 'url': 'dashboard:dashboard'}],
-    'order_with_respect_to': ['accounts', 'auth', 'whisper', 'audit', 'core'],
+    'order_with_respect_to': ['accounts', 'auth', 'whisper', 'audit', 'django_tasks_database', 'core'],
     'dashboard_counts': ['accounts.User', 'auth.Group', 'whisper.EmailNotification', 'audit.AuditEvent'],
     'icons': {
         'account.EmailAddress': 'fas fa-at',
@@ -256,6 +262,7 @@ JAZZMIN_SETTINGS = {
         'socialaccount.SocialApp': 'fas fa-plug',
         'socialaccount.SocialToken': 'fas fa-lock',
         'usersessions.UserSession': 'fas fa-laptop',
+        'django_tasks_database.DBTaskResult': 'fas fa-tasks',
         'whisper.EmailNotification': 'fas fa-envelope',
     },
 }

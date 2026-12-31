@@ -13,7 +13,7 @@ from PIL import Image
 from src.services.accounts.models import User
 
 SERVER = {
-    'ENVIRONMENT': 'server', 'SECRET_KEY': 'k3y-' * 16, 'ALLOWED_HOSTS': 'example.com',
+    'ENVIRONMENT': 'server', 'SECRET_KEY': 'k3y-' * 16, 'ALLOWED_HOSTS': 'example.com', 'SITE_URL': 'https://example.com',
     'FIELD_ENCRYPTION_KEYS': 'bmV3LWtleS1mb3ItdGhlLXNldHRpbmdzLXRlc3QtMDE=',
     'DB_NAME': 'x', 'DB_USER': 'x', 'DB_PASS': 'x', 'DB_HOST': 'localhost',
     'EMAIL_HOST': 'smtp.example.com', 'BEHIND_PROXY': 'False',
@@ -50,7 +50,7 @@ class ServerSettingsTests(TestCase):
     def test_bad_values_stop_the_start(self):
         for bad in (
             {'SECRET_KEY': ''}, {'SECRET_KEY': 'short'}, {'ALLOWED_HOSTS': ''}, {'ALLOWED_HOSTS': '*'},
-            {'FIELD_ENCRYPTION_KEYS': ''}, {'FIELD_ENCRYPTION_KEYS': 'short'}, {'ENVIRONMENT': 'production'}, {'ENVIRONMENT': ''},
+            {'FIELD_ENCRYPTION_KEYS': ''}, {'FIELD_ENCRYPTION_KEYS': 'short'}, {'SITE_URL': 'http://example.com'}, {'ENVIRONMENT': 'production'}, {'ENVIRONMENT': ''},
         ):
             with self.subTest(**bad):
                 result = run('from root import settings', **{**SERVER, **bad})

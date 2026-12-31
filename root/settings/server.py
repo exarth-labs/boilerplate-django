@@ -42,6 +42,14 @@ CACHES = {'default': {'BACKEND': 'django.core.cache.backends.db.DatabaseCache', 
 
 MAILERS = {'default': smtp_mailer()}
 
+# The address of the site, for links in emails that no visitor's request asked for.
+SITE_URL = env('SITE_URL').rstrip('/')
+if not SITE_URL.startswith('https://'):
+    raise ImproperlyConfigured("SITE_URL must be the address of this site, such as https://example.com.")
+
+# Tasks wait in the database for `python manage.py db_worker`, which must always run beside the site.
+TASKS = {'default': {'BACKEND': 'django_tasks_db.DatabaseBackend'}}
+
 """ HTTPS -------------------------------------------------------------------------------------------- """
 
 SECURE_SSL_REDIRECT = True

@@ -1,2 +1,5 @@
 {% extends 'whisper/base.html' %}
-{% block content %}{{ body|linebreaks }}{% endblock %}
+{% block content %}
+    {{ body|linebreaks }}
+    {% if link %}<p><a href="{{ link }}" style="display: inline-block; padding: 10px 18px; border-radius: 6px; background: #165edf; color: #ffffff; text-decoration: none;">{{ link_text }}</a></p>{% endif %}
+{% endblock %}

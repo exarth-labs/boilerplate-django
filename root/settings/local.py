@@ -6,6 +6,7 @@ DEBUG = True
 SECRET_KEY = 'local-only-key-that-the-server-settings-never-use'
 FIELD_ENCRYPTION_KEYS = ['bG9jYWwtb25seS1rZXktbmV2ZXItb24tYS1zZXJ2ZXI=']
 MFA_WEBAUTHN_ALLOW_INSECURE_ORIGIN = True  # passkeys without HTTPS, on http://localhost only
+SITE_URL = 'http://localhost:8000'
 ALLOWED_HOSTS = ['localhost', '127.0.0.1', '[::1]']
 
 DATABASES = {
