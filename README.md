@@ -133,7 +133,7 @@ Every page extends one layout from `templates/layouts/`: `app.html` (top menu, f
 
 `src/apps/notes/` shows every part of a module: model, filter, pages, API, admin, menu link and tests. Copy it for your own, by hand or with `/add-module` in Claude Code.
 
-To remove it, delete the folder and its lines in `root/settings/base.py`, `root/urls.py`, `src/apps/api/routes.py`, `templates/include/globals/navigation.html` and `src/core/tests/test_ui.py`. The API tests use it too, so point them at your own module. If the site ran already, first run `python manage.py migrate notes zero`, which deletes the notes.
+To remove it, delete the folder and its lines in `root/settings/base.py`, `root/urls.py`, `src/apps/api/routes.py`, `templates/include/globals/navigation.html`, `src/core/management/commands/fake_data.py`, and `test_ui.py` and `test_every_url.py` in `src/core/tests/`. The API and `fake_data` tests use it too, so point them at your own module. If the site ran already, first run `python manage.py migrate notes zero`, which deletes the notes.
 
 ## Migrations
 
@@ -191,7 +191,9 @@ After `/add-module`, give the new permissions to a group on the Groups page. Unt
 python manage.py test
 ```
 
-To run them on PostgreSQL, set `TEST_DATABASE_URL=postgres://user:password@localhost:5432/name` first.
+GitHub runs them for every pull request, on SQLite and PostgreSQL, and looks for known security problems in the packages (`.github/workflows/tests.yml`).
+
+To run them on PostgreSQL yourself, set `TEST_DATABASE_URL=postgres://user:password@localhost:5432/name` first.
 
 ## License
 

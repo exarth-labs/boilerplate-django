@@ -43,7 +43,7 @@ Add the new module beside `notes` in each of these places:
 2. `root/urls.py`
 3. `templates/include/globals/navigation.html`, behind its `view` permission. The icon must be in `static/img/icons.svg`
 4. `src/apps/api/routes.py`, if it has an API
-5. The page list in `src/core/tests/test_ui.py`
+5. The page list in `src/core/tests/test_ui.py`, and the model in `src/core/tests/test_every_url.py`
 6. The folder tables in `README.md` and `CLAUDE.md`
 
 Then run `python manage.py makemigrations <name>` and read the new file.
