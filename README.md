@@ -113,6 +113,7 @@ They need no login and answer over plain HTTP too, but the host name must be in 
 
 - Set `SITE_URL`, the address used in emails, and keep `python manage.py db_worker` running.
 - Run `python manage.py migrate` and `python manage.py collectstatic` on each release. WhiteNoise serves the static files.
+- Run `python manage.py maintenance_mode on` to show visitors the page `templates/503.html`, and `off` to open the site again.
 - Set `BEHIND_PROXY=True` only if your proxy always sets `X-Forwarded-Proto` itself. Without it, a site behind an HTTPS proxy redirects forever.
 - Do not let nginx or a CDN serve the `media/` folder directly. `src/core/media.py` checks who may open each file.
 
