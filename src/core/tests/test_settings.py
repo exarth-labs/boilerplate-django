@@ -16,7 +16,7 @@ SERVER = {
     'ENVIRONMENT': 'server', 'SECRET_KEY': 'k3y-' * 16, 'ALLOWED_HOSTS': 'example.com', 'SITE_URL': 'https://example.com',
     'FIELD_ENCRYPTION_KEYS': 'bmV3LWtleS1mb3ItdGhlLXNldHRpbmdzLXRlc3QtMDE=',
     'DB_NAME': 'x', 'DB_USER': 'x', 'DB_PASS': 'x', 'DB_HOST': 'localhost',
-    'EMAIL_HOST': 'smtp.example.com', 'BEHIND_PROXY': 'False',
+    'EMAIL_HOST': 'smtp.example.com', 'BEHIND_PROXY': 'False', 'STAFF_2FA_REQUIRED': 'True',  # given here, because .env is read too
 }
 
 
