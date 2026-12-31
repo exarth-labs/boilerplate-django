@@ -37,7 +37,6 @@
                     <dl class="datagrid mb-0">
                         {% include 'include/globals/detail_item.html' with label='Username' value=object.username %}
                         {% include 'include/globals/detail_item.html' with label='Phone' value=object.phone_number %}
-                        {% include 'include/globals/detail_item.html' with label='Type' value=object.get_user_type_display %}
                         {% include 'include/globals/detail_item.html' with label='Groups' value=object.groups.all|join:", " %}
                         {% include 'include/globals/detail_item.html' with label='Joined' value=object.date_joined|date:"j M Y, H:i" %}
                         {% include 'include/globals/detail_item.html' with label='Last login' value=object.last_login|date:"j M Y, H:i" %}

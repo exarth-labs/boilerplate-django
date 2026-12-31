@@ -19,7 +19,7 @@ User = get_user_model()
 
 # Fields worth a line. Old and new values are kept, so never add a secret here.
 WATCHED = {
-    User: ('email', 'username', 'user_type', 'is_active', 'is_staff', 'is_superuser'),
+    User: ('email', 'username', 'is_active', 'is_staff', 'is_superuser'),
     Group: ('name',),
 }
 

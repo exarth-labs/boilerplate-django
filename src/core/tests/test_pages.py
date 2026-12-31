@@ -1,6 +1,6 @@
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 
 User = get_user_model()
@@ -57,11 +57,17 @@ class PageTests(TestCase):
         for name in ('website:home', 'account_login', 'account_signup', 'account_reset_password'):
             with self.subTest(name=name):
                 self.assertEqual(self.client.get(reverse(name)).status_code, 200)
-        self.assertEqual(self.client.get('/robots.txt').status_code, 200)
+
+    def test_search_engines_may_list_the_site_but_not_the_account_pages(self):
+        self.assertContains(self.client.get('/robots.txt'), 'Disallow: /accounts/')
 
     def test_unknown_page_is_404(self):
         response = self.client.get('/no-such-page/')
         self.assertContains(response, 'Page not found', status_code=404)
+
+    @override_settings(MAINTENANCE_MODE=True)
+    def test_maintenance_mode_closes_the_site(self):
+        self.assertContains(self.client.get('/'), 'Down for maintenance', status_code=503)
 
     def test_logout_needs_post(self):
         self.client.force_login(self.admin, backend='django.contrib.auth.backends.ModelBackend')

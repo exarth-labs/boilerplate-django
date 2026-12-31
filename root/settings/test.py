@@ -8,6 +8,7 @@ FIELD_ENCRYPTION_KEYS = ['dGVzdC1vbmx5LWtleS1uZXZlci1vbi1hLXNlcnZlci4=']
 STAFF_2FA_REQUIRED = False  # the tests of this rule switch it on
 SITE_URL = 'http://testserver'
 ALLOWED_HOSTS = ['testserver']
+MAINTENANCE_MODE = False  # also when the site on this computer is closed
 
 # For example TEST_DATABASE_URL=postgres://user:password@localhost:5432/name
 DATABASES = {'default': env.db('TEST_DATABASE_URL', default='sqlite://:memory:')}

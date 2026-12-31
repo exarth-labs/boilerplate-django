@@ -19,7 +19,7 @@ class UserCustomAdmin(UserAdmin):
             'fields': ('profile_image', 'first_name', 'last_name', 'email', 'phone_number', 'description')
         }),
         ('Permissions', {
-            'fields': ('user_type', 'is_active', 'is_staff', 'is_superuser', 'groups', 'user_permissions'),
+            'fields': ('is_active', 'is_staff', 'is_superuser', 'groups', 'user_permissions'),
         }),
         ('Important dates', {'fields': ('last_login', 'date_joined')}),
     )
@@ -29,8 +29,8 @@ class UserCustomAdmin(UserAdmin):
             'fields': ('username', 'email', 'usable_password', 'password1', 'password2'),
         }),
     )
-    list_display = ('username', 'email', 'user_type', 'date_joined', 'is_superuser', 'is_staff', 'is_active')
-    list_filter = ('user_type', 'is_active', 'is_superuser', 'is_staff')
+    list_display = ('username', 'email', 'date_joined', 'is_superuser', 'is_staff', 'is_active')
+    list_filter = ('is_active', 'is_superuser', 'is_staff')
 
     def save_model(self, request, obj, form, change):
         super().save_model(request, obj, form, change)

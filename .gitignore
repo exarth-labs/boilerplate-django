@@ -211,6 +211,9 @@ media/
 .idea
 assets/
 
+# django-maintenance-mode
+maintenance_mode_state.txt
+
 # macOS
 .DS_Store
 

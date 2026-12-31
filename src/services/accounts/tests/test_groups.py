@@ -134,7 +134,7 @@ class OwnAccountTests(AccessCase):
         self.assertTrue(User.objects.filter(pk=self.boss.pk).exists())
 
     def test_cannot_switch_off_your_own_power(self):
-        data = {'username': 'boss', 'email': 'boss@example.com', 'first_name': 'New', 'user_type': 'administration',
+        data = {'username': 'boss', 'email': 'boss@example.com', 'first_name': 'New',
                 'date_joined_0': '2026-01-01', 'date_joined_1': '10:00:00'}
         for url in (reverse('accounts:user_update', args=[self.boss.pk]),
                     reverse('admin:accounts_user_change', args=[self.boss.pk])):

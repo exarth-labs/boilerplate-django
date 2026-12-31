@@ -82,7 +82,7 @@ class Command(BaseCommand):
             users.append(User(
                 username=f'demo{number}', email=f'{first}.{last}{number}{DOMAIN}'.lower(), first_name=first, last_name=last,
                 password=make_password(None),  # nobody can log in as a fake person
-                is_staff=staff, is_active=number % 9 != 8, user_type='administration' if staff else 'client',
+                is_staff=staff, is_active=number % 9 != 8,
                 phone_number=f'+1202555{100 + number:04}', date_joined=joined,
                 last_login=None if number % 4 == 3 else joined + (self.now - joined) * self.random.random()))
         users = self.add(users)

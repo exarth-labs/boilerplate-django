@@ -6,11 +6,6 @@ from phonenumber_field.modelfields import PhoneNumberField
 from .managers import UserManager
 
 
-class UserType(models.TextChoices):
-    administration = 'administration', 'Administration'
-    client = 'client', 'Client'
-
-
 class User(AbstractUser):
     email = models.EmailField(unique=True, max_length=200)
     profile_image = ResizedImageField(
@@ -18,7 +13,6 @@ class User(AbstractUser):
         help_text='JPEG, PNG or WebP, up to 5 MB. It is cut to a square.', crop=['middle', 'center']
     )
     phone_number = PhoneNumberField(blank=True, help_text='With the country code, for example +1 202 555 0123')
-    user_type = models.CharField(max_length=50, choices=UserType.choices, default=UserType.client)
     description = models.TextField(null=True, blank=True)
 
     objects = UserManager()
@@ -54,7 +48,4 @@ class User(AbstractUser):
 
     def save(self, *args, **kwargs):
         self.email = self.email.lower()
-        if (self.is_staff or self.is_superuser) and self.user_type == UserType.client:
-            self.user_type = UserType.administration
-
         super().save(*args, **kwargs)

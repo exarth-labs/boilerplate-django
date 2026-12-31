@@ -1,5 +1,5 @@
 from django.test import TestCase
-from src.services.accounts.models import User, UserType
+from src.services.accounts.models import User
 
 class UserModelTest(TestCase):
     def test_user_creation(self):
@@ -10,7 +10,6 @@ class UserModelTest(TestCase):
         )
         self.assertEqual(user.username, 'testuser')
         self.assertEqual(user.email, 'test@example.com')
-        self.assertEqual(user.user_type, UserType.client)
         self.assertTrue(user.is_active)
 
     def test_user_str(self):
@@ -27,12 +26,3 @@ class UserModelTest(TestCase):
             email='test2@example.com'
         )
         self.assertEqual(str(user2), 'testuser2')
-
-    def test_staff_user_type(self):
-        user = User.objects.create_user(
-            username='staffuser',
-            email='staff@example.com',
-            is_staff=True
-        )
-        # Note: save() logic sets it to administration if staff/superuser
-        self.assertEqual(user.user_type, UserType.administration)

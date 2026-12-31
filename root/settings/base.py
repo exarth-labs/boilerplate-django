@@ -43,6 +43,7 @@ INSTALLED_APPS = [
     'phonenumber_field',
     'django_tasks_db',
     'rest_framework',
+    'maintenance_mode',
 
     # WEB APPS
     'allauth',
@@ -82,6 +83,9 @@ MIDDLEWARE = [
     # YOUR MIDDLEWARES
     'src.services.accounts.middleware.SessionActivityMiddleware',
     'src.services.accounts.middleware.StaffTwoFactorMiddleware',
+
+    # LAST
+    'maintenance_mode.middleware.MaintenanceModeMiddleware',
 ]
 
 AUTHENTICATION_BACKENDS = (
