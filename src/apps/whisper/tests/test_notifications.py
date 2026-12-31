@@ -16,7 +16,9 @@ SMTP = 'src.apps.whisper.tasks.send_mail'
 
 
 def work():
-    call_command('db_worker', batch=True, interval=0, startup_delay=False, verbosity=0)
+    # The worker renews old connections, which would end the transaction of the test.
+    with patch('django_tasks_db.management.commands.db_worker.close_old_connections'):
+        call_command('db_worker', batch=True, interval=0, startup_delay=False, verbosity=0)
 
 
 class SendTests(TestCase):

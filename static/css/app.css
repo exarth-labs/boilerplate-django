@@ -169,3 +169,11 @@
     line-height: 1;
     color: var(--tblr-link-color);
 }
+
+/* Tabler stretches every button in a phone row and then an icon no longer sits in the middle of its own. */
+@media (max-width: 767.98px) {
+    .table-mobile-md td .btn-icon {
+        display: inline-flex;
+        width: auto;
+    }
+}
